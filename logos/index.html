@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://esm.sh; style-src 'unsafe-inline'; font-src data: https://fonts.gstatic.com; img-src data: blob: 'self'; connect-src https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libris · Logos</title>
+<!--
+  ARQUIVO DE LOGOS DO LIBRIS
+  --------------------------
+  Três partes: a LOGO OFICIAL, o ÍCONE NOVO (livro branco com fumaça) e a LOGO L.
+  Para quem for extrair as logos para o projeto:
+
+  LOGO OFICIAL
+  - Tudo está no objeto LOGO (no <script> no fim do arquivo):
+      LOGO.cores     -> os estilos de cor (o "oficial" e os degradês)
+      LOGO.receitas  -> os 3 ícones do lado terracota (Receitas)
+      LOGO.leituras  -> os 3 ícones do lado azul (Leituras)
+  - montarSVG(corId, receitaId, leituraId) devolve o SVG completo, vetorial
+    (sem perda de qualidade), com fundo transparente, viewBox 0 0 100 100.
+  - Itens marcados com oficial: true são os oficiais do projeto.
+  - Os botões da página baixam o SVG e um PNG de 1024 x 1024 da combinação escolhida.
+
+  ÍCONE NOVO
+  - Tudo está em NOVO_DESENHO (desenho), ICONE_NOVO (as 11 versões) e montarIconeNovo(id).
+  - montarIconeNovo(id) devolve o SVG completo e vetorial (viewBox 0 0 1024 1024), com o fundo de
+    cantos arredondados. Os botões baixam o SVG e um PNG de 1024 x 1024.
+
+  LOGO L
+  - LETRAS (fontes do Claude, monogramas anteriores e fontes adicionais), CORES_L (usa as cores C1 a C8 do ícone novo)
+    e montarL(letraId, corId, comFumaca) devolve o SVG completo (viewBox 0 0 1024 1024).
+  - As fontes usadas são gratuitas e livres para uso em logo (licença SIL Open Font).
+
+  - As duas primeiras abas e os monogramas originais funcionam offline. A expansão tipográfica usa Google Fonts e fontkit para extrair caminhos, quando necessário.
+-->
+<style>
+  :root{--fundo:#f5f7fb;--cartao:#fff;--borda:#dfe5ee;--texto:#1f2633;--suave:#5b6270;--azul:#194a72;--destaque:#2779bf;--terra:#a5452a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:linear-gradient(120deg,#10233e,#194a72);color:#fff;padding:22px 20px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;font-size:14px;opacity:.85}
+  main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:18px}
+  .cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:16px}
+  h2{margin:0 0 4px;font-size:18px}
+  .ajuda{margin:0 0 12px;font-size:14px;color:var(--suave);line-height:1.45}
+  .previa{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+  .previa-logo{display:flex;align-items:flex-end;gap:14px;padding:14px;border-radius:12px;background:repeating-conic-gradient(#eef1f6 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+  .previa-info{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
+  .linha{font-size:14px;color:var(--suave)}
+  .linha b{color:var(--texto)}
+  .botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  button.acao{border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;background:var(--destaque);color:#fff;cursor:pointer}
+  button.acao.sec{background:#e8eef7;color:var(--azul)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .grade.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opcao{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border:1.5px solid var(--borda);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+  .opcao[aria-pressed="true"]{border-color:var(--destaque);box-shadow:0 0 0 2px rgba(39,121,191,.18)}
+  .opcao span.nome{font-size:13px;font-weight:600;text-align:center}
+  .etiqueta{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e3edf8;color:var(--azul)}
+  .etiqueta.ok{background:#194a72;color:#fff}
+  .vazio{visibility:hidden}
+  .mini-icone{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+  .aviso{font-size:13px;color:var(--suave)}
+  .abas{display:flex;gap:6px;background:#e8eef7;border-radius:12px;padding:4px}
+  .abas button{flex:1;border:0;border-radius:9px;padding:10px;font:inherit;font-size:15px;font-weight:700;background:transparent;color:var(--azul);cursor:pointer}
+  .abas button[aria-selected="true"]{background:#fff;box-shadow:0 1px 2px rgba(16,35,62,.12)}
+  .parte{display:flex;flex-direction:column;gap:18px}
+  .parte[hidden]{display:none}
+  .previa-novo{background:#fff}
+  @media (max-width:520px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.editor-field{display:flex;flex-direction:column;gap:7px;min-width:0}.editor-field label{font-size:13px;font-weight:600}.editor-field select{max-width:100%;font:inherit;border:1px solid var(--borda);border-radius:8px;padding:9px;background:#fff;color:var(--texto)}.editor-field input[type=range]{width:100%;accent-color:var(--destaque)}.editor-field input[type=color]{width:100%;height:36px;border:1px solid var(--borda);border-radius:6px;background:white}.editor-field output{font-variant-numeric:tabular-nums;color:var(--azul);float:right}.editor-field.inline{flex-direction:row;align-items:center;flex-wrap:wrap}.editor-field input[type=checkbox]{accent-color:var(--destaque)}.grupo-letras{grid-column:1/-1;font-size:14px;margin:12px 0 0;color:var(--azul)}.opcao small{font-size:11px;color:var(--suave);text-align:center}.fonte-pendente{width:92px;height:92px;border-radius:20px;background:#e8eef7;display:grid;place-content:center;color:var(--azul);font-size:12px;text-align:center;padding:7px}.editor-sticky{position:sticky;top:0;z-index:3;box-shadow:0 4px 12px #10233e12}.previa-logo{flex-wrap:wrap;max-width:100%}.previa-logo svg{max-width:100%;height:auto}.opcao:disabled{opacity:.55}.aviso.erro{color:#a5452a}button.acao:disabled{opacity:.45;cursor:not-allowed}@media(max-width:520px){.editor-sticky{position:static}.previa-logo{gap:8px;padding:8px}.previa-logo svg:first-child{width:152px}.editor-grid{grid-template-columns:1fr 1fr}.editor-field.largo{grid-column:1/-1}.abas button{font-size:13px;padding:9px 4px}}
+
+  .editor-field[hidden], .editor-field input[hidden]{display:none!important}
+  .editor-live{display:none}@media(max-width:520px){.editor-live{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:8px;margin:0 0 14px;box-shadow:0 3px 10px #10233e15}.editor-live svg{display:block}.editor-live .mini-text{font-size:12px;color:var(--suave);line-height:1.4}.editor-live b{color:var(--texto);display:block}}
+</style>
+</head>
+<body>
+<div role="note" style="background:#10233e;color:#fff;text-align:center;padding:8px 12px;font:600 13px/1.4 system-ui"><a href="../" style="color:#fff">← Demonstrações Libris</a> · Prévia conceitual, não é uma versão final.</div>
+<header>
+  <h1>Libris · Logos</h1>
+  <p>A logo oficial, o ícone novo e a logo L. Exportação vetorial em SVG e PNG de 1024 px. O editor L permite composições personalizadas.</p>
+</header>
+<main>
+  <div class="abas" role="tablist" aria-label="Partes">
+    <button role="tab" id="aba-oficial" aria-controls="parte-oficial" aria-selected="true">Logo oficial</button>
+    <button role="tab" id="aba-novo" aria-controls="parte-novo" aria-selected="false">Ícone novo</button>
+    <button role="tab" id="aba-letra" aria-controls="parte-letra" aria-selected="false">Logo L</button>
+  </div>
+  <div class="parte" id="parte-oficial" role="tabpanel" aria-labelledby="aba-oficial">
+  <section class="cartao" aria-labelledby="t-previa">
+    <h2 id="t-previa">Prévia</h2>
+    <div class="previa">
+      <div class="previa-logo" id="previa"></div>
+      <div class="previa-info">
+        <div class="linha">Cor: <b id="info-cor"></b></div>
+        <div class="linha">Receitas: <b id="info-receita"></b></div>
+        <div class="linha">Leituras: <b id="info-leitura"></b></div>
+        <div><span class="etiqueta ok" id="info-oficial">Combinação oficial</span></div>
+        <div class="botoes">
+          <button class="acao" id="baixar-svg">Baixar SVG</button>
+          <button class="acao" id="baixar-png">Baixar PNG 1024</button>
+          <button class="acao sec" id="copiar-svg">Copiar código SVG</button>
+        </div>
+        <div class="aviso" id="aviso" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-cores">
+    <h2 id="t-cores">Cores</h2>
+    <p class="ajuda">A cor oficial e os degradês. Todos usam o mesmo degradê: a cor oficial no meio, um tom mais escuro de um lado e um pouco mais claro do outro. Só muda a direção.</p>
+    <div class="grade" id="lista-cores"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-receitas">
+    <h2 id="t-receitas">Ícone de Receitas · lado terracota</h2>
+    <p class="ajuda">Escolha o desenho do lado das receitas.</p>
+    <div class="grade tres" id="lista-receitas"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-leituras">
+    <h2 id="t-leituras">Ícone de Leituras · lado azul</h2>
+    <p class="ajuda">Escolha o desenho do lado dos livros.</p>
+    <div class="grade tres" id="lista-leituras"></div>
+  </section>
+  </div>
+
+  <div class="parte" id="parte-novo" role="tabpanel" aria-labelledby="aba-novo" hidden>
+  <section class="cartao" aria-labelledby="t-previa-novo">
+    <h2 id="t-previa-novo">Prévia</h2>
+    <div class="previa">
+      <div class="previa-logo previa-novo" id="previa-novo"></div>
+      <div class="previa-info">
+        <div class="linha">Versão: <b id="info-novo"></b></div>
+        <div class="botoes">
+          <button class="acao" id="novo-baixar-svg">Baixar SVG</button>
+          <button class="acao" id="novo-baixar-png">Baixar PNG 1024</button>
+          <button class="acao sec" id="novo-copiar-svg">Copiar código SVG</button>
+        </div>
+        <div class="aviso" id="aviso-novo" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-versoes">
+    <h2 id="t-versoes">Versões</h2>
+    <p class="ajuda">Livro branco com a fumaça, nas cores oficiais em degradê: a cor oficial no meio, mais escura de um lado e um pouco mais clara do outro. A C8a, a C8b e a C8c são a C8 com um contorno ou um brilho fino na fumaça azul.</p>
+    <div class="grade" id="lista-novo"></div>
+  </section>
+  </div>
+
+  <div class="parte" id="parte-letra" role="tabpanel" aria-labelledby="aba-letra" hidden>
+  <section class="cartao editor-sticky" aria-labelledby="t-previa-letra">
+    <h2 id="t-previa-letra">Prévia</h2>
+    <div class="previa">
+      <div class="previa-logo previa-novo" id="previa-letra"></div>
+      <div class="previa-info">
+        <div class="linha">Letra: <b id="info-letra"></b></div>
+        <div class="linha">Fumaça: <b id="info-fumaca"></b></div>
+        <div class="linha">Cor: <b id="info-cor-letra"></b></div><div class="linha">Composição: <b id="info-assinatura"></b></div><div class="aviso" id="status-fonte-l" role="status"></div>
+        <div class="botoes">
+          <button class="acao" id="letra-baixar-svg">Baixar SVG</button>
+          <button class="acao" id="letra-baixar-png">Baixar PNG 1024</button>
+          <button class="acao sec" id="letra-copiar-svg">Copiar código SVG</button>
+        </div>
+        <div class="aviso" id="aviso-letra" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+<section class="cartao" aria-labelledby="t-editor-l"><h2 id="t-editor-l">Personalizar composição</h2><p class="ajuda">Altere o monograma em tempo real. Os ajustes são independentes da escolha de letra e fundo. O SVG exportado usa caminhos, não texto de fonte.</p><div class="editor-live"><div id="l-editor-live"></div><div class="mini-text"><b>Prévia ao vivo</b><span id="l-editor-live-status"></span></div></div><div class="editor-grid">
+<div class="editor-field inline largo"><label><input type="checkbox" id="l-assinatura"> Exibir “Libris” abaixo do L</label></div>
+<div class="editor-field"><label for="l-tamanho">Tamanho do L <output id="out-l-tamanho"></output></label><input type="range" id="l-tamanho" min="45" max="135" value="100"></div>
+<div class="editor-field"><label for="l-posicao">Posição vertical <output id="out-l-posicao"></output></label><input type="range" id="l-posicao" min="-100" max="100" value="0"></div>
+<div class="editor-field largo" data-assinatura><label for="l-fonte-texto">Fonte do nome Libris</label><select id="l-fonte-texto"></select></div>
+<div class="editor-field" data-assinatura><label for="l-texto-tamanho">Tamanho de Libris <output id="out-l-texto-tamanho"></output></label><input type="range" id="l-texto-tamanho" min="25" max="160" value="80"></div>
+<div class="editor-field" data-assinatura><label for="l-distancia">Distância entre L e Libris <output id="out-l-distancia"></output></label><input type="range" id="l-distancia" min="-35" max="140" value="35"></div>
+<div class="editor-field" data-assinatura><label for="l-espaco">Espaçamento das letras <output id="out-l-espaco"></output></label><input type="range" id="l-espaco" min="-8" max="32" value="0"></div>
+<div class="editor-field"><label for="l-cor-modo">Cor do L</label><select id="l-cor-modo"><option value="auto">Automática original</option><option value="manual">Personalizada</option></select><input type="color" id="l-cor-manual" value="#ffffff" aria-label="Cor personalizada do L" hidden></div>
+<div class="editor-field" data-assinatura><label for="l-texto-cor-modo">Cor do nome</label><select id="l-texto-cor-modo"><option value="auto">Automática original</option><option value="manual">Personalizada</option></select><input type="color" id="l-texto-cor-manual" value="#ffffff" aria-label="Cor personalizada do nome" hidden></div>
+<div class="editor-field inline largo"><label><input type="checkbox" id="l-detalhe" checked> Detalhe bicolor nos modelos compatíveis</label></div>
+</div><div class="botoes"><button class="acao sec" id="l-reset">Restaurar ajustes padrão</button></div><p class="aviso" id="l-layout-status"></p></section>
+  <section class="cartao" aria-labelledby="t-fumaca">
+    <h2 id="t-fumaca">Fumaça</h2>
+    <p class="ajuda">A fumacinha ao lado do L lembra as receitas.</p>
+    <div class="grade tres" id="lista-fumaca"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-cores-letra">
+    <h2 id="t-cores-letra">Cores</h2>
+    <p class="ajuda">As mesmas cores do ícone novo, de C1 a C8. Na C6 o L fica azul; na C7 e na C8 só a fumaça muda de cor.</p>
+    <div class="grade" id="lista-cores-letra"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-letras">
+    <h2 id="t-letras">Letra</h2>
+    <p class="ajuda">Fontes e monogramas identificados individualmente. F01–F21 mantêm os códigos do Claude; L01–L12 são os modelos anteriores; F22 em diante são as fontes inéditas da pesquisa. As novas fontes e a assinatura correspondente às fontes do Claude precisam de internet para carregar nesta sessão. As opções sem fonte carregada são identificadas, nunca substituídas silenciosamente.</p><div class="botoes"><button class="acao sec" id="l-carregar-fontes">Carregar fontes da pesquisa</button><button class="acao sec" id="l-importar-fonte">Importar arquivo de fonte selecionada</button><input type="file" id="l-arquivo-fonte" accept=".ttf,.otf,.woff,.woff2" hidden></div><p id="l-fontes-resumo" class="aviso" role="status"></p>
+    <div class="grade" id="lista-letras"></div>
+  </section>
+  </div>
+</main>
+
+<script>
+/* ===================== DADOS DA LOGO ===================== */
+const TONS = {
+  terracota: { escuro: "#230b05", oficial: "#a5452a", claro: "#c8643c" },
+  azul:      { escuro: "#07111f", oficial: "#194a72", claro: "#2b6699" }
+};
+// Formas: lado esquerdo = Receitas (terracota), lado direito = Leituras (azul). Coordenadas no viewBox 0 0 100 100.
+const FORMAS = {
+  receitas: "M46 18H28a14 14 0 0 0-14 14v36a14 14 0 0 0 14 14h18a3 3 0 0 0 3-3V21a3 3 0 0 0-3-3z",
+  leituras: "M54 18h18a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H54a3 3 0 0 1-3-3V21a3 3 0 0 1 3-3z",
+  // Posição de cada ícone (desenhado numa grade de 24 x 24) e cor do traço.
+  iconeReceitas: { transform: "translate(20.7 39.2) scale(0.9)", traco: "#f6d6c4" },
+  iconeLeituras: { transform: "translate(57.7 39.2) scale(0.9)", traco: "#f3e6c4" },
+  escala: "translate(50 50) scale(1.28) translate(-50 -50)"
+};
+
+// Gradientes: cada estilo devolve [gradiente do lado terracota, gradiente do lado azul].
+// g(tipo, atributos, paradas) monta um <linearGradient> ou <radialGradient>.
+const pa = (t, ordem, meio) => ordem.map((k, i) => [i === 0 ? 0 : i === 1 ? meio : 1, t[k]]);
+const LOGO = {
+  cores: [
+    { id: "oficial", nome: "Cor oficial", oficial: true,
+      gradiente: () => [
+        ["linear", { x1: 0, y1: 0, x2: 0.4, y2: 1 }, [[0, "#a5452a"], [1, "#5a2414"]]],
+        ["linear", { x1: 0, y1: 0, x2: 0.4, y2: 1 }, [[0, "#194a72"], [1, "#10233e"]]] ] },
+    { id: "diagonal", nome: "Diagonal",
+      gradiente: () => ["terracota", "azul"].map(c => ["linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, pa(TONS[c], ["escuro", "oficial", "claro"], 0.55)]) },
+    { id: "diagonal-invertida", nome: "Diagonal invertida",
+      gradiente: () => ["terracota", "azul"].map(c => ["linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, pa(TONS[c], ["claro", "oficial", "escuro"], 0.45)]) },
+    { id: "logo-inteira", nome: "Diagonal na logo inteira",
+      gradiente: () => ["terracota", "azul"].map(c => ["linear", { gradientUnits: "userSpaceOnUse", x1: 14, y1: 18, x2: 86, y2: 82 }, pa(TONS[c], ["escuro", "oficial", "claro"], 0.5)]) },
+    { id: "espelhada", nome: "Espelhada",
+      gradiente: () => [
+        ["linear", { x1: 1, y1: 0, x2: 0, y2: 1 }, pa(TONS.terracota, ["claro", "oficial", "escuro"], 0.5)],
+        ["linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, pa(TONS.azul, ["claro", "oficial", "escuro"], 0.5)] ] },
+    { id: "meio-escuro", nome: "Meio escuro",
+      gradiente: () => [
+        ["linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, pa(TONS.terracota, ["claro", "oficial", "escuro"], 0.5)],
+        ["linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, pa(TONS.azul, ["escuro", "oficial", "claro"], 0.5)] ] },
+    { id: "meio-claro", nome: "Meio claro",
+      gradiente: () => [
+        ["linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, pa(TONS.terracota, ["escuro", "oficial", "claro"], 0.5)],
+        ["linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, pa(TONS.azul, ["claro", "oficial", "escuro"], 0.5)] ] },
+    { id: "vertical", nome: "De cima para baixo",
+      gradiente: () => ["terracota", "azul"].map(c => ["linear", { x1: 0, y1: 0, x2: 0, y2: 1 }, pa(TONS[c], ["claro", "oficial", "escuro"], 0.5)]) },
+    { id: "brilho", nome: "Brilho no centro",
+      gradiente: () => ["terracota", "azul"].map(c => ["radial", { cx: 0.5, cy: 0.42, r: 0.75 }, pa(TONS[c], ["claro", "oficial", "escuro"], 0.5)]) }
+  ],
+  // Ícones desenhados numa grade de 24 x 24, só com traço (sem preenchimento).
+  receitas: [
+    { id: "chapeu", nome: "Chapéu de chef", oficial: true, d: "M6 14a4 4 0 0 1 1-7.9 5 5 0 0 1 10 0A4 4 0 0 1 18 14v5H6z M6 16h12" },
+    { id: "garfo-colher", nome: "Garfo e colher", d: "M5 3v6a2 2 0 0 0 4 0V3 M7 3v18 M16 3c-2 0-3 2.5-3 4.5S14 11 16 11s3-1.5 3-3.5S18 3 16 3z M16 11v10" },
+    { id: "panela-vapor", nome: "Panela com vapor", d: "M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M2 11h2 M20 11h2 M9 3.5c-1 1.2 1 2 0 3.5 M15 3.5c-1 1.2 1 2 0 3.5 M12 3c-1 1.2 1 2 0 3.5" }
+  ],
+  leituras: [
+    { id: "livro-aberto", nome: "Livro aberto", oficial: true, d: "M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z M12 6v13.5" },
+    { id: "livros-estante", nome: "Livros na estante", d: "M3 4h4v16H3z M9 4h4v16H9z M15 5.5l3.5-1 3 14.5-3.5 1z" },
+    { id: "livro-linhas", nome: "Livro com linhas", d: "M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z M12 6v13.5 M5 9h4 M5 12h4 M15 9h4 M15 12h4" }
+  ]
+};
+
+/* ===================== MONTAGEM DO SVG ===================== */
+let contador = 0;
+const acha = (lista, id) => lista.find(x => x.id === id);
+function gradienteSVG(id, [tipo, attrs, paradas]) {
+  const tag = tipo === "radial" ? "radialGradient" : "linearGradient";
+  const a = Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(" ");
+  const s = paradas.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
+  return `<${tag} id="${id}" ${a}>${s}</${tag}>`;
+}
+function iconeSVG(d, pos) {
+  return `<g transform="${pos.transform}" fill="none" stroke="${pos.traco}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g>`;
+}
+// Devolve o SVG completo da logo. tamanho é opcional (largura/altura em px).
+function montarSVG(corId, receitaId, leituraId, tamanho) {
+  const p = "lb" + (++contador) + "-";
+  const [gT, gA] = acha(LOGO.cores, corId).gradiente();
+  const tam = tamanho ? ` width="${tamanho}" height="${tamanho}"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"${tam} role="img" aria-label="Logo Libris">` +
+    `<defs>${gradienteSVG(p + "t", gT)}${gradienteSVG(p + "a", gA)}</defs>` +
+    `<g transform="${FORMAS.escala}">` +
+    `<path d="${FORMAS.receitas}" fill="url(#${p}t)"/>` +
+    `<path d="${FORMAS.leituras}" fill="url(#${p}a)"/>` +
+    iconeSVG(acha(LOGO.receitas, receitaId).d, FORMAS.iconeReceitas) +
+    iconeSVG(acha(LOGO.leituras, leituraId).d, FORMAS.iconeLeituras) +
+    `</g></svg>`;
+}
+// Só um lado com o ícone (usado nos botões de escolha de ícone).
+function ladoSVG(lado, corId, d) {
+  const p = "lb" + (++contador) + "-";
+  const g = acha(LOGO.cores, corId).gradiente()[lado === "receitas" ? 0 : 1];
+  const box = lado === "receitas" ? "12 16 39 68" : "49 16 39 68";
+  const pos = lado === "receitas" ? FORMAS.iconeReceitas : FORMAS.iconeLeituras;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="52" height="91" aria-hidden="true"><defs>${gradienteSVG(p + "g", g)}</defs>` +
+    `<path d="${FORMAS[lado]}" fill="url(#${p}g)"/>${iconeSVG(d, pos)}</svg>`;
+}
+
+/* ===================== TELA ===================== */
+const escolha = { cor: "oficial", receita: "chapeu", leitura: "livro-aberto" };
+const $ = id => document.getElementById(id);
+const tag = (oficial) => `<span class="etiqueta ${oficial ? "" : "vazio"}">Oficial</span>`;
+
+function desenhar() {
+  $("previa").innerHTML = [200, 96, 48, 28].map(t => montarSVG(escolha.cor, escolha.receita, escolha.leitura, t)).join("");
+  const c = acha(LOGO.cores, escolha.cor), r = acha(LOGO.receitas, escolha.receita), l = acha(LOGO.leituras, escolha.leitura);
+  $("info-cor").textContent = c.nome + (c.oficial ? " (oficial)" : "");
+  $("info-receita").textContent = r.nome + (r.oficial ? " (oficial)" : "");
+  $("info-leitura").textContent = l.nome + (l.oficial ? " (oficial)" : "");
+  $("info-oficial").style.display = c.oficial && r.oficial && l.oficial ? "" : "none";
+
+  $("lista-cores").innerHTML = LOGO.cores.map(x =>
+    `<button class="opcao" data-tipo="cor" data-id="${x.id}" aria-pressed="${x.id === escolha.cor}">${montarSVG(x.id, escolha.receita, escolha.leitura, 92)}<span class="nome">${x.nome}</span>${tag(x.oficial)}</button>`).join("");
+  $("lista-receitas").innerHTML = LOGO.receitas.map(x =>
+    `<button class="opcao" data-tipo="receita" data-id="${x.id}" aria-pressed="${x.id === escolha.receita}">${ladoSVG("receitas", escolha.cor, x.d)}<span class="nome">${x.nome}</span>${tag(x.oficial)}</button>`).join("");
+  $("lista-leituras").innerHTML = LOGO.leituras.map(x =>
+    `<button class="opcao" data-tipo="leitura" data-id="${x.id}" aria-pressed="${x.id === escolha.leitura}">${ladoSVG("leituras", escolha.cor, x.d)}<span class="nome">${x.nome}</span>${tag(x.oficial)}</button>`).join("");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".opcao");
+  if (!b) return;
+  if (b.dataset.tipo === "versao") { novo.versao = b.dataset.id; desenharNovo(); return; }
+  if (b.dataset.tipo === "l-letra") { letra.letra = b.dataset.id; desenharLetra(); garantirFontesSelecao(); return; }
+  if (b.dataset.tipo === "l-cor") { letra.cor = b.dataset.id; desenharLetra(); return; }
+  if (b.dataset.tipo === "l-fumaca") { letra.fumaca = b.dataset.id === "true"; desenharLetra(); return; }
+  escolha[b.dataset.tipo] = b.dataset.id;
+  desenhar();
+});
+
+/* ===================== ÍCONE NOVO (livro branco com fumaça) ===================== */
+// Desenho vetorial: 3 partes do livro e 2 da fumaça (coordenadas do desenho original).
+const NOVO_DESENHO = { livro: ["M687.6,569.1c1.9,1.6,3.9,3.3,5.9,4.9c6.8,5.5,13.1,11.3,19.3,17.6c.8,.9,1.7,1.8,2.7,2.7c5,5.1,9.8,10.3,14.5,15.7c.8,.9,1.6,1.8,2.4,2.8c23,27,45,59,44.8,95.5c0,.7,0,.7,0,4.3c0,4.8,0,9.5,0,14.3c0,3.4,0,6.8,0,10.2c0,9.3,0,18.5,0,27.8c0,9.7,0,19.3,0,29c0,16.2,0,32.5,0,48.7c-.1,16.7-.1,33.4-.1,50.1c0,.5,0,.5,0,3.1c0,5.2,0,10.4,0,15.6c0,42.8-.1,85.7-.1,128.6c-6.9-1.7-9.2-8.6-12.6-14.5c-11-18.6-26.4-34.6-41.5-49.9c-1-1-2-2-3.1-3c-6.3-6.3-12.8-12-19.8-17.6c-2.1-1.8-4.2-3.6-6.3-5.4c-6.6-5.6-13.5-10.7-20.7-15.6c-.8-.6-1.6-1.1-2.5-1.7C585.5,873.8,488.1,839.5,386,827c-1.3-.2-2.7-.3-4.1-.5c-73.9-8.9-153.1,.7-223.7,23.8c-9.9,3.2-9.9,3.2-15.2,1.7c-3.5-5.3-2.3-10.7-.9-16.7c.5-1.7,1-3.3,1.5-5.1c.6-1.8,1.2-3.7,1.8-5.7c.6-2,1.2-4,1.9-6.1c.6-2.1,1.2-4.2,1.9-6.3c1.3-4.3,2.6-8.6,3.9-12.9c2.3-7.4,4.5-15,6.8-22.5c3.9-13.2,7.9-26.3,12-39.5c3.2-10.3,6.3-20.7,9.4-31.1c9-29.8,18.2-59.6,27.4-89.4c4.7-15.3,9.4-30.7,14-46c2.7-8.8,5.5-17.5,8.3-26.2c2.7-8.5,5.3-17.1,7.9-25.7c.5-1.4,.9-2.7,1.3-4.2c2.1-7,4.2-14.1,6.3-21.1c.4-1.4,.8-2.8,1.2-4.2c.7-2.5,1.4-5.1,2.2-7.7c2.4-8.2,4.3-14.5,12.2-18.9c5.6-1.9,11.2-3,17.1-3.8c1.1-.2,2.2-.4,3.4-.5c2.1-.4,4.3-.7,6.5-1c2.3-.3,4.6-.7,6.9-1c133-20.3,272,22.3,380.4,103.3c4.8,4,8,6.7,11.2,9.4Z","M1198.6,454.7c4.3,0,8.6,0,12.9-.1c19.3,0,38.3,1.3,57.5,3.4c1.7,.2,3.5,.4,5.2,.6c3.6,.4,7.2,.9,10.8,1.4c.6,.1,.6,.1,3.8,.5c1.2,.3,2.4,.5,3.7,.7c1.1,.2,2.1,.3,3.2,.5c6.6,2.6,10.5,6.5,13.3,12.9c.6,1.9,1.1,3.7,1.6,5.7c.7,2.2,1.3,4.4,2,6.6c.2,.7,.2,.7,1.1,3.9c2.6,8.5,5.4,16.9,8.2,25.4c.6,1.9,1.2,3.7,1.8,5.7c5,15.4,10.2,30.7,15.3,46.1c10.8,32.1,21.2,64.3,31.6,96.6c2.2,6.7,4.4,13.5,6.7,20.3c10.3,30.8,19.8,61.9,29.2,93c2,6.4,3.9,12.8,5.9,19.2c1.2,3.9,2.4,7.8,3.6,11.7c.8,2.4,1.5,4.8,2.2,7.1c1.3,4.3,2.6,8.5,3.9,12.7c.4,1.3,.8,2.6,1.2,4c3.6,12,3.6,12,1.7,18.4c-5.5,3.7-11.5,1.2-17.5-.6c-2.1-.7-4.1-1.3-6.2-2c-14.6-4.7-29.3-8.2-44.3-11.4c-.5-.1-.5-.1-3.3-.7c-16.1-3.5-32.4-6.1-48.7-8.3c-.7-.1-.7-.1-4.4-.6c-92.7-11.7-189.9,3.7-276.6,37.6c-.5,.2-.5,.2-3.1,1.2c-22.2,8.7-44.1,18.3-65,29.7c-3.2,1.7-6.4,3.3-9.6,4.9c-6.1,3.1-12,6.3-17.8,9.8c-1,.6-2.1,1.2-3.1,1.8c-22,13-42.6,27.5-62.4,43.6c-.6,.4-.6,.4-3.4,2.7C842.7,973,825.9,988.9,813,1007c-1.1,1.4-2.1,2.9-3.2,4.4c-6,8.1-11.5,16.1-16.1,25.1c-1.7,2.5-1.7,2.5-5.7,3.5c-2.5-2.5-1.1-10.6-1.1-14.2c0-.7,0-.7-.1-4.3c0-4.7,0-9.5,0-14.2c0-3.4,0-6.8,0-10.2c0-9.3,0-18.5,0-27.8c0-5.8,0-11.5-.1-17.3c0-16,0-32,0-48c0-4.2,0-8.3,0-12.5c0-1,0-2.1,0-3.1c0-16.8,0-33.5-.1-50.2c0-17.1,0-34.3,0-51.5c0-9.6,0-19.2-.1-28.9c0-9.1,0-18.1,0-27.2c0-3.3,0-6.7,0-10c0-4.5,0-9.1,0-13.6c0-1.3,0-2.6,0-4c.3-49.9,45.8-97.9,80.8-128.9c2.5-2.1,5.1-4.1,7.7-6.1c1.9-1.6,3.7-3.2,5.6-4.7C897.4,549.2,916,537,935,526c1.7-1,3.4-2,5.1-3c33.4-19.3,68.2-33.3,104.9-45c.6-.2,.6-.2,3.4-1.1c27-8.5,55.2-14.3,83.2-18c1.1-.1,2.3-.3,3.5-.4c21.2-2.9,42.1-3.8,63.5-3.8Z","M217,526c2,2,2,2,1.8,4.6c-1,4.1-2.4,7.8-3.9,11.7c-3.3,8.8-6.2,17.8-8.9,26.8c-1.8,6.2-3.8,12.3-5.8,18.4c-3.4,9.9-6.5,19.9-9.6,29.9c-.6,1.9-1.2,3.9-1.8,5.8c-3.3,10.6-6.5,21.1-9.7,31.6c-1.4,4.4-2.7,8.7-4,13.1c-.2,.5-.2,.5-1,3.3c-5.6,18-11.3,35.9-17,53.9c-3.5,10.8-6.9,21.7-10.2,32.6c-2.8,8.9-5.5,17.7-8.3,26.6c-3.9,12.2-7.7,24.4-11.5,36.6c-2.1,6.8-4.2,13.6-6.4,20.4c-5,15.6-9.6,31.2-14.3,46.9c-1.3,4.4-2.6,8.8-4,13.3c-.7,2.4-1.4,4.9-2.1,7.3c-.4,1.1-.7,2.2-1.1,3.4C97,919.7,97,919.7,97,923c5.2-.6,9.1-2.3,13.8-4.6c116.9-56.1,269.4-62.3,396-31.2c34.2,8.9,65.6,20,96,33.7c7.8,3.6,15.5,7.3,23.2,11.1c1.7,.8,3.4,1.7,5.2,2.5c20.7,10.6,41,22.8,59.8,36.5c1.6,1.1,3.2,2.3,4.8,3.5c8.6,6.2,17.1,12.6,25.2,19.5c1.1,.9,2.2,1.8,3.3,2.8c7.1,6,14,12.2,20.8,18.5c2,1.8,4,3.6,6.1,5.3c3.7,3.1,6.6,6.8,9.8,10.4c13,14.7,13,14.7,24,15c7.9-1.6,12.1-7.9,17.2-13.7c4.1-4.7,8.4-9,12.7-13.4c.8-.7,1.6-1.5,2.3-2.3c7.3-7.2,15-13.8,23-20.3c1.8-1.5,3.6-3,5.5-4.5c29.1-24.3,62.5-43.7,96.3-60.8c1-.5,1.9-1,2.9-1.5c51.9-26.3,110.5-44.3,168.1-52.5c.6-.1,.6-.1,3.5-.5c89.1-13.2,178.1-5.1,265.5,15.5c1.3,.3,2.6,.6,4,.9c26.7,6.4,52.7,15.8,77.6,27.5c3.4,1.6,3.4,1.6,6.4,2.6c-6.3-25-14-49.5-22-74c-.9-2.7-1.7-5.4-2.6-8.1c-1.2-3.6-2.3-7.2-3.5-10.8c-17.4-53.8-17.4-53.8-25.2-79.6c-1.3-4.2-2.6-8.3-4-12.5c-3.1-9-5.9-18.1-8.8-27.2c-4.5-14.4-9.2-28.8-14-43.2c-4.3-12.8-8.5-25.7-12.7-38.5c-6.4-19.7-12.9-39.3-19.7-58.9c-2.2-6.4-4.3-12.8-6.4-19.3c-1.7-5.2-3.5-10.1-6-14.9c-2.1-4-2.1-4-2.1-9c2.5-2.5,8.7-1.2,12-1c33.2,4.8,33.2,4.8,41.7,17.5c4.2,7.1,7.4,14.2,10.1,22c.4,1.2,.9,2.3,1.3,3.5c1.3,3.7,2.6,7.3,3.9,11c.8,2.3,1.7,4.6,2.5,6.9c1.2,3.5,2.4,6.9,3.7,10.4c4.8,13.6,9.8,27.1,14.8,40.7c.6,1.7,1.2,3.3,1.9,5.1c1.1,2.9,2.2,5.9,3.2,8.9c6.6,17.6,13,35.3,19.4,53c5.8,16,11.6,32,17.5,48c14.7,39.9,29.2,79.9,43.5,119.9c1.4,3.7,2.7,7.5,4.1,11.2c10.4,29,20.5,58.1,30.4,87.3c.6,1.7,1.2,3.5,1.8,5.3c2.4,7.1,4.8,14.1,7.2,21.2c.3,1,.6,1.9,.9,2.9c.9,2.7,1.8,5.4,2.7,8.1c1.4,4.1,1.4,4.1,2.4,6.1c.1,2.4,.1,4.8,.1,7.1c0,1.3-.1,2.6-.1,3.9c0,1,0,2,0,3c-8.8,2-14-.7-21.7-4.6c-2.5-1.2-5-2.4-7.5-3.6c-1.3-.7-2.6-1.3-3.9-1.9C1484.9,995,1432,978.3,1378,966c-1.3-.3-2.6-.6-4-.9c-20.8-4.7-41.9-8-63-11.1c-1.4-.2-2.7-.4-4.1-.6c-21.3-3.2-42.5-5.8-63.9-7.4c-1.2-.1-2.5-.2-3.7-.3c-56.8-4.1-112.8-1.3-168.8,8.7c-3.4,.6-6.8,1.1-10.2,1.7C991.6,967.4,908.8,988.5,854,1034c9.3-2,18.3-4.7,27.3-8c107.9-39.5,217.8-46.7,331.7-41c1.5,.1,3,.1,4.6,.2c8.8,.5,17.6,1.1,26.4,1.8c.7,.1,.7,.1,4.5,.3c24,1.9,46.4,5.8,69.5,12.7c1.7,.5,3.3,1,5,1.5c15.8,4.7,31.4,9.5,46.8,15c4.2,1.5,8.3,2.9,12.5,4.4c43.8,15.2,43.8,15.2,52.7,21.1c0,.7,0,1.3,0,2c-8.5-.6-17-1.4-25.4-2.6c-1.2-.2-2.4-.4-3.6-.5c-11.9-1.8-23.7-4-35.5-6.3c-14.7-2.7-29.6-4.9-44.4-7c-4.4-.7-8.8-1.4-13.2-2.1c-10.5-1.7-21.1-2.8-31.6-4c-11.8-1.3-23.4-2.6-35.1-4.2c-11-1.5-22.1-2.5-33.2-3.3c-.6,0-.6,0-3.4-.3c-14.5-1.1-29-1.9-43.5-2.4c-4.6-.1-9.1-.3-13.6-.8c-9.4-.9-18.9-.6-28.3-.6c-2.1,0-4.2,0-6.3,0c-4.5,0-8.9,0-13.3,0c-5.7,0-11.3,0-17,0c-4.3,0-8.7,0-13.1,0c-2,0-4.1,0-6.2,0c-2.9,0-5.8,0-8.8,0c-.8,0-.8,0-5,0c-4.2,.1-8.3,.5-12.5,1.1c-2.6,.1-5.3,.2-7.9,.3c-64.3,3.4-152.3,17.4-200.5,64c-14.6,13.9-30.5,17.2-50.1,17.3c-1.8,0-3.7,0-5.6,.1c-19.5,0-33.8-5.3-47.4-19.4c-16.6-15.3-37.8-24.9-58.5-33.3c-.7-.3-.7-.3-4.3-1.8c-36.1-14.8-76.1-22.3-114.7-26.2c-1.1-.1-2.1-.2-3.2-.3c-11.6-1.2-23.1-2-34.7-2.5c-4.1-.2-4.1-.2-7.8-.7c-4.6-.5-9.2-.6-13.9-.6c-1.9,0-3.7,0-5.7,0c-2,0-4.1,0-6.1,0c-2.1,0-4.3,0-6.4,0c-4.4,0-8.8,0-13.3,0c-5.6,0-11.3,0-16.9,0c-4.4,0-8.8,0-13.2,0c-2,0-4.1,0-6.2,0c-2.9,0-5.9,0-8.8,0c-1.6,0-3.3,0-5,0c-5,.1-9.9,.6-14.8,1.1c-3.4,.2-6.9,.3-10.3,.5c-33.4,1.4-66.6,5.4-99.7,10.5c-1.5,.2-3.1,.5-4.6,.7c-30.8,4.8-61.3,11.1-91.8,17.5c-10.1,2.1-20.3,4.2-30.4,6.2c-1.3,.2-2.6,.5-4,.8c-6.1,1.2-11.9,2.1-18.2,1.8c0-1,0-2,0-3c10.9-7.4,24.1-11.7,36.4-16.2c10.2-3.9,20.3-7.8,30.3-12.2c1.8-.8,3.6-1.6,5.5-2.5c1.6-.7,3.2-1.4,4.8-2.1c13-5.7,26.3-9.5,40-13c.8-.2,.8-.2,4.6-1.2c23.4-6.1,46.2-10.4,70.2-12.4c4.4-.4,8.8-.9,13.2-1.4c75-8.5,156.3-5.2,230,10c.7,.1,.7,.1,4.3,.9c63,12.9,63,12.9,91.2,25.7c4,1.6,8,2.7,12.2,3.7c8.7,2.3,16.4,5.8,24.4,9.9c3.9,1.8,3.9,1.8,7.9,1.8c-13.8-10.8-28.4-20.1-44-28c-1.2-.6-2.3-1.2-3.5-1.8C625.3,984.4,581.9,971.1,538,961c-1-.2-2-.5-3-.7c-15.3-3.6-30.7-6.2-46.2-8.7c-4.1-.6-8.1-1.4-12.2-2.1c-28.9-5.1-57.6-5.9-86.8-5.9c-1.7,0-3.3,0-4.9,0c-20.1,0-39.9,.6-59.9,2.4c-1.6,.1-3.3,.3-5,.4c-4.2,.4-8.5,.8-12.7,1.3c-1.6,.2-3.2,.3-4.8,.5c-37.2,4.1-74.4,9.9-111,18c-1.1,.2-2.2,.5-3.3,.7c-18,4-35.6,8.5-53.2,14.1c-2.2,.7-4.3,1.3-6.5,2c-6.2,2-12.4,4-18.5,6c-.5,.2-.5,.2-3.2,1c-16.9,5.7-33.4,12.1-49.8,19c-.9,.4-1.9,.8-2.9,1.2c-11.9,5-23.7,10.3-35.4,15.7c-6.6,3-10.5,4.6-17.7,3.1c-2-2-1.3-5.7-1.4-8.3c0-.7,0-.7-.1-4.1c.6-5.1,2.1-8.9,4.2-13.5c2-4.7,3.4-9.6,4.8-14.5c6.4-21.3,13.9-42.3,21.3-63.3c2.5-7.1,4.9-14.3,7.3-21.5c8.2-24.7,16.4-49.3,25.4-73.7c3-8.1,6-16.1,8.9-24.2c.4-1.1,.7-2.2,1.1-3.3c1.6-4.4,3.2-8.8,4.8-13.1c4.4-12.5,8.9-24.9,13.6-37.2c2.5-6.6,4.8-13.2,7.1-19.8c2.6-7.6,5.3-15.2,8.2-22.7c9.6-25.5,18.7-51.2,27.8-76.8c5.6-15.8,11.2-31.5,16.9-47.3c1.9-5.4,3.9-10.8,5.8-16.3c11.4-32.6,11.4-32.6,25.5-38.6c10.8-3.3,23.5-5.6,34.8-4.8Z"], fumaca: ["M788,3c22.2,1.8,44.7,20,60.6,34.8c1.6,1.4,3.2,2.9,4.9,4.3C874.4,59.9,889.3,86.6,896,113c.3,1,.5,2,.8,3c2.3,9.7,2.7,19,2.6,28.9c0,1.6,0,3.1,0,4.7c-.1,40.4-21.6,76.5-51.9,102.2c-24.1,18.7-51.1,29.8-79.5,40.2c-3.8,1.4-7.6,2.8-11.4,4.2c-2.2,.8-4.4,1.6-6.6,2.4c-7.5,2.7-14.8,5.9-22,9.4c-.7,.3-.7,.3-4.2,2c-15,7.3-28.5,15.7-40.8,27c-.9,.8-1.8,1.6-2.7,2.4c-21.2,20-28.4,45.3-27.3,73.6c1.7,16.7,10.4,31.7,19.1,45.7C674,462,674,462,674,464c-10.9-1.1-19.4-10.8-27-18c-.9-.8-1.7-1.6-2.6-2.5c-20.2-19.3-33-43.2-38.4-70.5c-.2-.9-.4-1.7-.6-2.6c-1.9-14.5-1.2-30.3,2.6-44.4c.2-.7,.2-.7,1.1-4.2c5.4-17.8,14-35.2,26.9-48.8c.6-.7,.6-.7,3.4-4.1c19.5-21.5,42.8-36,68.6-48.9c1.2-.6,2.4-1.2,3.7-1.9c6.9-3.4,13.8-6.8,20.8-10.2c16-7.6,31.6-15.2,46.5-24.9c1.2-.8,2.4-1.5,3.6-2.3c28.1-18.8,46.7-42.3,53.4-75.7c2.2-38.5-14.6-67.4-41.4-93.4C788,5.2,788,5.2,788,3Z","M950,213c7.9,0,12.8,6.4,17.5,11.9c20.4,25.6,30.4,56,24.5,88.6C983.9,344,965,366,937,380c-16.9,7.8-35.3,12-53.2,16.9c-41.4,11.2-85.5,29.8-105.9,70.2c-5.4,12-8.5,23-8.4,36.2c0,1.1,0,2.3,0,3.5c.2,9.2,1.7,16.8,5.5,25.2c3,7.8,3,7.8,3,12c-11.9-2.4-20.3-18.5-26-28.5c-11.7-22.6-16.4-51.2-7-75.5c.5-1.3,.9-2.5,1.4-3.8c19.3-51,65.6-76.6,114.2-94.7c23.3-8.7,45.9-18.6,65.4-34.5c.9-.7,1.7-1.4,2.6-2.1c17.4-14.8,27.5-34.8,28.7-57.6c-.6-10.3-2.6-18.8-6.3-28.4c-1-2.9-1-2.9-1-5.9Z"] };
+const NOVO_TONS = {
+  azulNoite:      [[0, "#07111f"], [0.55, "#194a72"], [1, "#2b6699"]],
+  terracotaNoite: [[0, "#230b05"], [0.55, "#a5452a"], [1, "#c8643c"]],
+  terracotaAzul:  [[0, "#c8643c"], [0.2, "#a5452a"], [0.5, "#120c10"], [0.8, "#194a72"], [1, "#2b6699"]],
+  claro:          [[0, "#fbf8f3"], [1, "#ece3d6"]]
+};
+const FUMACA = { branca: ["#ffffff", "#eef3fb"], terracota: ["#a5452a", "#a5452a"], azul: ["#194a72", "#194a72"] };
+const EF = "#a9c8e8"; // cor do contorno e do brilho da fumaça
+// Cada versão: fundo, cor do livro, cor da fumaça e efeito na fumaça.
+const ICONE_NOVO = [
+  { id: "C1", nome: "Azul-noite", fundo: { degrade: "azulNoite" }, fumaca: "branca" },
+  { id: "C2", nome: "Terracota-noite", fundo: { degrade: "terracotaNoite" }, fumaca: "branca" },
+  { id: "C3", nome: "Azul escuro com brilho", fundo: { base: "#07111f", brilho: "#194a72" }, fumaca: "branca" },
+  { id: "C4", nome: "Terracota escuro com brilho", fundo: { base: "#230b05", brilho: "#a5452a" }, fumaca: "branca" },
+  { id: "C5", nome: "Terracota para azul", fundo: { degrade: "terracotaAzul" }, fumaca: "branca" },
+  { id: "C6", nome: "Claro", fundo: { degrade: "claro" }, livroAzul: true, fumaca: "terracota" },
+  { id: "C7", nome: "Azul-noite, fumaça terracota", fundo: { degrade: "azulNoite" }, fumaca: "terracota" },
+  { id: "C8", nome: "Terracota-noite, fumaça azul", fundo: { degrade: "terracotaNoite" }, fumaca: "azul" },
+  { id: "C8a", nome: "C8 com contorno fino", fundo: { degrade: "terracotaNoite" }, fumaca: "azul", efeito: "contorno" },
+  { id: "C8b", nome: "C8 com brilho fino", fundo: { degrade: "terracotaNoite" }, fumaca: "azul", efeito: "brilho" },
+  { id: "C8c", nome: "C8 com contorno e brilho finos", fundo: { degrade: "terracotaNoite" }, fumaca: "azul", efeito: "ambos" }
+];
+// Devolve o SVG completo do ícone novo (1024 x 1024 no desenho, cantos arredondados).
+function montarIconeNovo(id, tamanho) {
+  const v = ICONE_NOVO.find(x => x.id === id), p = "nv" + (++contador) + "-";
+  const tam = tamanho ? ` width="${tamanho}" height="${tamanho}"` : "";
+  const st = arr => arr.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
+  const livro = d => d.map(x => `<path d="${x}"/>`).join("");
+  const fum = livro(NOVO_DESENHO.fumaca), liv = livro(NOVO_DESENHO.livro);
+  const livroCor = v.livroAzul ? st([[0, "#194a72"], [1, "#10233e"]]) : st([[0, "#ffffff"], [0.55, "#f7f9fd"], [1, "#e4ebf6"]]);
+  const fc = FUMACA[v.fumaca];
+  let defs = `<linearGradient id="${p}lv" gradientUnits="userSpaceOnUse" x1="0" y1="450" x2="0" y2="1092">${livroCor}</linearGradient>` +
+    `<linearGradient id="${p}lomb" gradientUnits="userSpaceOnUse" x1="614" y1="0" x2="954" y2="0"><stop offset="0" stop-color="#dfe7f4" stop-opacity="0"/><stop offset="0.5" stop-color="#d6e0f0" stop-opacity="0.9"/><stop offset="1" stop-color="#dfe7f4" stop-opacity="0"/></linearGradient>` +
+    `<radialGradient id="${p}brE" gradientUnits="userSpaceOnUse" cx="454" cy="520" r="300"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${p}brD" gradientUnits="userSpaceOnUse" cx="1114" cy="520" r="300"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="${p}fm" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560">${st([[0, fc[0]], [1, fc[1]]])}</linearGradient>` +
+    `<clipPath id="${p}cl">${liv}</clipPath>`;
+  let fundo;
+  if (v.fundo.degrade) {
+    defs += `<linearGradient id="${p}b1" x1="0" y1="0" x2="1" y2="1">${st(NOVO_TONS[v.fundo.degrade])}</linearGradient>`;
+    fundo = `<rect width="1024" height="1024" rx="245.76" fill="url(#${p}b1)"/>`;
+  } else {
+    const b = v.fundo.brilho;
+    defs += `<radialGradient id="${p}b2" cx="0.3" cy="0.25" r="0.85"><stop offset="0" stop-color="${b}"/><stop offset="0.55" stop-color="${b}" stop-opacity="0.55"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`;
+    fundo = `<rect width="1024" height="1024" rx="245.76" fill="${v.fundo.base}"/><rect width="1024" height="1024" rx="245.76" fill="url(#${p}b2)"/>`;
+  }
+  const sobe = `transform="translate(0 -135)"`;
+  const halo = (w, op) => `<g ${sobe} fill="${EF}" stroke="${EF}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}" filter="url(#${p}h1)">${fum}</g>`;
+  const contorno = (w, op) => `<g ${sobe} fill="none" stroke="${EF}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round">${fum}</g>`;
+  let efeito = "";
+  if (v.efeito) defs += `<filter id="${p}h1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>`;
+  if (v.efeito === "contorno") efeito = contorno(8, 0.85);
+  if (v.efeito === "brilho") efeito = halo(18, 0.55);
+  if (v.efeito === "ambos") efeito = halo(16, 0.45) + contorno(6, 0.85);
+  const op = v.livroAzul ? [' opacity="0"', ' opacity="0.12"'] : ["", ""];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"${tam} role="img" aria-label="Ícone Libris ${v.id}"><defs>${defs}</defs>${fundo}` +
+    `<g transform="translate(102.4 262) scale(0.5224)"><g fill="url(#${p}lv)">${liv}</g>` +
+    `<g clip-path="url(#${p}cl)"><rect x="614" y="560" width="340" height="560" fill="url(#${p}lomb)"${op[0]}/><rect x="0" y="380" width="1568" height="460" fill="url(#${p}brE)"${op[1]}/><rect x="0" y="380" width="1568" height="460" fill="url(#${p}brD)"${op[1]}/></g>` +
+    `${efeito}<g ${sobe} fill="url(#${p}fm)">${fum}</g></g></svg>`;
+}
+
+/* ===================== LOGO L ===================== */
+// O L de cada fonte, já em vetor (desenho da letra em unidades da fonte, topo-esquerda em 0,0).
+// ajuste (opcional): esc = tamanho, dx/dy = deslocamento quando tem fumaça,
+// fx/fy = posição da fumaça (fração da largura/altura do L), fh = altura da fumaça.
+const LETRAS = [
+  {"id": "F01", "nome": "Playfair Display · itálico", "w": 605, "h": 708, "d": "M605 498Q599 514 593.0 535.0Q587 556 581 580Q576 599 568.0 634.5Q560 670 554 708Q503 706 440.0 705.5Q377 705 327 705Q302 705 263.5 705.0Q225 705 179.0 705.5Q133 706 87.0 706.5Q41 707 0 708L5 688Q39 686 58.0 680.0Q77 674 87.5 656.0Q98 638 108 602L240 106Q250 69 248.0 51.5Q246 34 230.5 27.5Q215 21 181 20L186 0Q212 1 256.5 2.0Q301 3 351 3Q395 3 436.0 2.0Q477 1 507 0L502 20Q468 21 449.0 27.5Q430 34 419.0 51.5Q408 69 398 106L266 602Q257 638 258.0 656.0Q259 674 274.5 679.5Q290 685 324 685H364Q409 685 448.5 667.0Q488 649 522.0 608.0Q556 567 583 498Z"},
+  {"id": "F02", "nome": "Playfair Display · black", "w": 579, "h": 708, "d": "M355 0V20Q321 21 303.5 27.5Q286 34 280.0 51.5Q274 69 274 106V622Q274 649 278.0 662.5Q282 676 293.0 680.5Q304 685 325 685H358Q384 685 414.0 665.0Q444 645 472.5 610.0Q501 575 522.0 530.5Q543 486 552 438H575Q572 474 572 530Q572 556 573.0 605.5Q574 655 579 708Q528 706 464.0 705.5Q400 705 350 705Q323 705 281.5 705.0Q240 705 191.5 705.5Q143 706 93.5 706.5Q44 707 0 708V688Q31 686 46.0 680.0Q61 674 66.0 656.0Q71 638 71 602V106Q71 69 66.0 51.5Q61 34 45.5 27.5Q30 21 0 20V0Q29 1 76.5 2.0Q124 3 178 3Q228 3 276.0 2.0Q324 1 355 0Z"},
+  {"id": "F03", "nome": "Abril Fatface", "w": 549, "h": 700, "d": "M0 0H360V22H254V678H290Q375 678 425.5 626.0Q476 574 528 466H549L530 700H0V678H59V22H0Z"},
+  {"id": "F04", "nome": "DM Serif · itálico", "w": 518, "h": 660, "d": "M0 660 1 650 21 643Q56 631 63 595L117 310Q127 257 138.5 191.5Q150 126 160 68Q166 32 131 15L118 10L120 0H367L366 10L341 18Q305 31 298 68L244 349Q236 391 227.0 442.5Q218 494 209.0 545.5Q200 597 193 640H300Q343 640 373.5 624.5Q404 609 429 575L508 466H518L476 660Z"},
+  {"id": "F05", "nome": "Cormorant · itálico", "w": 475.2, "h": 625, "d": "M2.0 625Q0.0 625 0.0 619.0Q0.0 613 3.0 613Q31.0 613 45.5 608.0Q60.0 603 67.5 588.0Q75.0 573 80.0 544L162.0 81Q170.0 38 159.5 25.0Q149.0 12 108.0 12Q106.0 12 106.0 6.0Q106.0 0 109.0 0Q130.0 0 157.0 1.5Q184.0 3 214.0 3Q245.0 3 274.0 1.5Q303.0 0 324.0 0Q326.0 0 326.0 6.0Q326.0 12 324.0 12Q295.0 12 280.5 17.5Q266.0 23 259.0 38.0Q252.0 53 246.0 82L165.0 540Q158.0 581 166.5 593.0Q175.0 605 208.0 605H260.0Q329.0 605 378.0 568.5Q427.0 532 464.0 461Q465.0 458 470.5 459.0Q476.0 460 475.0 463Q467.0 493 457.0 534.0Q447.0 575 441.0 610Q438.0 625 425.0 625Z"},
+  {"id": "F06", "nome": "Bodoni · itálico", "w": 1266, "h": 1500, "d": "M170 1500 518 0H828L480 1500ZM0 1500V1461H685Q842 1461 946.0 1411.0Q1050 1361 1116.5 1269.0Q1183 1177 1227 1050H1266L1162 1500ZM338 39V0H1008V39Z"},
+  {"id": "F07", "nome": "EB Garamond · itálico", "w": 588.2, "h": 659, "d": "M18.18181818181818 659Q8.18181818181818 659 3.68181818181818 655.0Q-0.8181818181818201 651 0.18181818181817988 645Q2.18181818181818 632 30.18181818181818 626Q67.18181818181819 616 90.18181818181819 603.0Q113.18181818181819 590 123.18181818181819 557L264.1818181818182 99Q274.1818181818182 65 265.6818181818182 54.0Q257.1818181818182 43 222.1818181818182 34Q211.1818181818182 32 207.1818181818182 26.5Q203.1818181818182 21 204.1818181818182 13Q205.1818181818182 7 213.1818181818182 3.5Q221.1818181818182 0 230.1818181818182 0Q253.1818181818182 0 275.1818181818182 1.0Q297.1818181818182 2 318.1818181818182 3.5Q339.1818181818182 5 359.1818181818182 5Q380.1818181818182 5 404.1818181818182 3.5Q428.1818181818182 2 452.6818181818182 1.0Q477.1818181818182 0 499.1818181818182 0Q518.1818181818181 0 516.1818181818181 14Q514.1818181818181 23 506.18181818181813 26.5Q498.1818181818182 30 484.1818181818182 33Q456.1818181818182 38 438.1818181818182 45.5Q420.1818181818182 53 409.1818181818182 64.5Q398.1818181818182 76 392.1818181818182 96L264.1818181818182 518Q247.1818181818182 574 256.1818181818182 596.5Q265.1818181818182 619 297.1818181818182 619H347.1818181818182Q394.1818181818182 619 427.6818181818182 608.5Q461.1818181818182 598 483.1818181818182 580Q508.1818181818182 561 525.6818181818181 537.0Q543.1818181818181 513 559.1818181818181 484Q563.1818181818181 477 567.6818181818181 473.0Q572.1818181818181 469 578.1818181818181 469Q583.1818181818181 469 585.6818181818181 474.0Q588.1818181818181 479 588.1818181818181 485Q588.1818181818181 497 582.1818181818181 518.0Q576.1818181818181 539 567.1818181818181 563.0Q558.1818181818181 587 548.6818181818181 608.0Q539.1818181818181 629 531.1818181818181 641Q527.1818181818181 648 521.6818181818181 653.5Q516.1818181818181 659 508.1818181818182 659Q474.1818181818182 659 430.6818181818182 658.0Q387.1818181818182 657 338.6818181818182 656.5Q290.1818181818182 656 242.6818181818182 655.0Q195.1818181818182 654 154.1818181818182 654Q121.18181818181819 654 86.18181818181819 656.5Q51.18181818181818 659 18.18181818181818 659Z"},
+  {"id": "F08", "nome": "Fraunces · itálico", "w": 1149.1, "h": 1428, "d": "M689.0666666666667 1400H67.06666666666666Q27.066666666666666 1400 13.066666666666666 1384.5Q-0.9333333333333336 1369 0.06666666666666643 1346Q0.06666666666666643 1323 14.566666666666666 1306.5Q29.066666666666666 1290 53.06666666666666 1282L103.06666666666666 1269Q128.06666666666666 1261 140.56666666666666 1243.0Q153.06666666666666 1225 165.06666666666666 1188Q174.06666666666666 1158 191.06666666666666 1095.5Q208.06666666666666 1033 230.06666666666666 950.5Q252.06666666666666 868 277.06666666666666 775.0Q302.06666666666666 682 326.06666666666666 589.5Q350.06666666666666 497 371.06666666666666 415.5Q392.06666666666666 334 407.06666666666666 274.0Q422.06666666666666 214 427.06666666666666 187Q432.06666666666666 163 424.56666666666666 149.0Q417.06666666666666 135 400.06666666666666 129L349.06666666666666 114Q330.06666666666666 107 318.06666666666666 94.5Q306.06666666666666 82 306.06666666666666 63Q306.06666666666666 35 326.56666666666666 17.5Q347.06666666666666 0 385.06666666666666 0H886.0666666666667Q925.0666666666667 0 939.5666666666667 15.0Q954.0666666666667 30 954.0666666666667 54Q954.0666666666667 78 938.5666666666667 93.5Q923.0666666666667 109 903.0666666666667 118L847.0666666666667 132Q826.0666666666667 138 814.5666666666667 152.0Q803.0666666666667 166 792.0666666666667 201Q777.0666666666667 246 757.0666666666667 316.0Q737.0666666666667 386 714.5666666666667 469.5Q692.0666666666667 553 669.0666666666667 642.0Q646.0666666666667 731 624.0666666666667 817.0Q602.0666666666667 903 584.0666666666667 976.5Q566.0666666666667 1050 553.5666666666667 1103.0Q541.0666666666667 1156 537.0666666666667 1180Q524.0666666666667 1243 545.5666666666667 1268.5Q567.0666666666667 1294 616.0666666666667 1294H702.0666666666667Q764.0666666666667 1294 812.0666666666667 1266.5Q860.0666666666667 1239 906.5666666666667 1175.0Q953.0666666666667 1111 1010.0666666666667 1000Q1031.0666666666666 961 1051.0666666666666 945.5Q1071.0666666666666 930 1093.0666666666666 930Q1124.0666666666666 930 1137.0666666666666 950.0Q1150.0666666666666 970 1149.0666666666666 1004Q1146.0666666666666 1100 1124.0666666666666 1178.5Q1102.0666666666666 1257 1064.5666666666666 1313.0Q1027.0666666666666 1369 977.5666666666666 1398.5Q928.0666666666667 1428 867.0666666666667 1428Q839.0666666666667 1428 815.0666666666667 1421.0Q791.0666666666667 1414 762.0666666666667 1407.0Q733.0666666666667 1400 689.0666666666667 1400Z", "ajuste": {"fx": 0.86}},
+  {"id": "F09", "nome": "Yeseva One", "w": 535, "h": 700, "d": "M0 685 60 670V30L0 15V0H285V15L225 30V675H440Q440 612 472 558Q486 535 505 520H535V700H0Z"},
+  {"id": "F10", "nome": "Gloock", "w": 563, "h": 750, "d": "M0 750V740H1Q37 740 59.0 721.0Q81 702 81 666V90Q81 54 59.0 32.0Q37 10 1 10H0V0H319V10H315Q279 10 257.0 32.0Q235 54 235 90V670Q235 702 250.5 719.5Q266 737 305 737H326Q415 737 476.0 682.0Q537 627 553 527H563L533 750Z"},
+  {"id": "F11", "nome": "Rozha One", "w": 470, "h": 560, "d": "M450 370H470V560H0V540H50V20H0V0H260V20H200V540H300Q334 540 356.5 535.0Q379 530 403 514Q450 483 450 370Z"},
+  {"id": "F12", "nome": "Libre Caslon Display", "w": 515, "h": 690, "d": "M82 674 0 682V690H490L515 472L503 470L435 641Q426 663 415.0 670.5Q404 678 380 678H159V16L246 8V0H0V8L82 16Z"},
+  {"id": "F13", "nome": "Italiana", "w": 380, "h": 700, "d": "M380 700H0V0H83V690H380Z", "ajuste": {"fx": 0.72}},
+  {"id": "F14", "nome": "Cinzel Decorative", "w": 987, "h": 941.0, "d": "M812 839Q916 839 980 798L987 806Q901 925 773 938Q746 941 726.5 941.0Q707 941 681.5 939.5Q656 938 610.0 926.0Q564 914 529.0 901.5Q494 889 448.0 868.5Q402 848 372.0 832.5Q342 817 300.5 795.5Q259 774 228.0 759.0Q197 744 168 733Q86 700 0 700V690H13Q39 690 57.5 672.0Q76 654 77 627V73Q76 46 57.5 28.0Q39 10 13 10H0V0H304L303 10H293Q255 10 236 41Q227 55 227 73V653Q227 686 240.0 698.5Q253 711 269 716Q645 839 812 839Z", "ajuste": {"fx": 0.76, "fy": 0.68}},
+  {"id": "F15", "nome": "Great Vibes", "w": 928, "h": 1102, "d": "M802 1102Q792 1102 789.0 1098.5Q786 1095 786 1091Q804 1088 821.0 1064.5Q838 1041 838 1010Q838 961 806.0 915.5Q774 870 716.0 832.0Q658 794 580.5 766.5Q503 739 411 726Q377 774 334.5 814.5Q292 855 240.5 879.5Q189 904 129 904Q66 904 33.0 875.0Q0 846 0 808Q0 773 28.5 737.5Q57 702 115.5 678.5Q174 655 264 655Q333 655 404 667Q429 623 449.0 579.0Q469 535 484 496Q385 492 328.0 465.5Q271 439 247.0 399.0Q223 359 223 317Q223 264 255.0 216.5Q287 169 342.0 139.0Q397 109 465 109Q473 109 475.0 115.0Q477 121 477 125Q439 125 403.5 142.0Q368 159 340.0 187.5Q312 216 295.5 251.0Q279 286 279 323Q279 359 298.0 393.5Q317 428 363.0 451.0Q409 474 492 476Q501 453 507.5 433.5Q514 414 519 400Q543 328 570.5 257.0Q598 186 633.5 128.0Q669 70 718.0 35.0Q767 0 835 0Q879 0 903.5 25.0Q928 50 928 94Q928 137 908.0 188.5Q888 240 852.0 291.0Q816 342 767.0 386.0Q718 430 660.0 459.0Q602 488 538 495Q523 527 500.0 575.5Q477 624 445 675Q532 695 609.5 729.0Q687 763 746.5 806.5Q806 850 840.0 899.5Q874 949 874 998Q874 1042 852.0 1072.0Q830 1102 802 1102ZM835 51Q792 51 754.0 88.5Q716 126 681.5 187.5Q647 249 614.0 324.0Q581 399 548 473Q607 465 658.0 437.0Q709 409 751.0 368.5Q793 328 823.0 282.0Q853 236 869.0 191.5Q885 147 885 112Q885 84 873.0 67.5Q861 51 835 51ZM25 822Q25 847 52.0 865.5Q79 884 129 884Q203 884 263.0 836.5Q323 789 370 721Q317 716 264 716Q182 716 129.0 732.5Q76 749 50.5 773.5Q25 798 25 822Z", "ajuste": {"esc": 1.05, "dx": -80, "fx": 1.04, "fy": 0.92, "fh": 0.4}},
+  {"id": "F16", "nome": "Parisienne", "w": 1908, "h": 1588, "d": "M1113 1588Q1048 1588 981.5 1576.5Q915 1565 847.0 1546.5Q779 1528 711.0 1506.0Q643 1484 577 1463Q498 1511 412.0 1538.5Q326 1566 231 1566Q150 1566 107.0 1537.0Q64 1508 64 1460Q64 1397 134.0 1363.0Q204 1329 346 1329Q408 1329 471.0 1338.0Q534 1347 599 1361Q662 1306 719.0 1237.0Q776 1168 830 1089Q789 1094 747.0 1096.5Q705 1099 662 1099Q505 1099 382.0 1061.5Q259 1024 174.0 958.5Q89 893 44.5 804.5Q0 716 0 614Q0 494 46.0 401.0Q92 308 172.5 244.5Q253 181 362.0 147.5Q471 114 596 114Q675 114 740.0 126.0Q805 138 852.5 152.0Q900 166 927.0 179.0Q954 192 957 193L931 238Q930 238 906.0 226.5Q882 215 840.0 202.0Q798 189 740.0 178.0Q682 167 615 167Q497 167 403.5 201.5Q310 236 245.5 296.0Q181 356 146.5 436.5Q112 517 112 608Q112 710 159.0 790.5Q206 871 285.0 926.5Q364 982 468.5 1011.0Q573 1040 688 1040Q735 1040 780.5 1037.0Q826 1034 871 1027Q942 916 1008.5 797.0Q1075 678 1141.0 564.0Q1207 450 1274.0 347.5Q1341 245 1413.5 168.0Q1486 91 1566.0 45.5Q1646 0 1738 0Q1774 0 1805.0 11.5Q1836 23 1859.0 46.5Q1882 70 1895.0 106.0Q1908 142 1908 190Q1908 268 1878.0 354.5Q1848 441 1791.0 527.5Q1734 614 1652.0 697.5Q1570 781 1466.0 852.0Q1362 923 1238.0 978.5Q1114 1034 974 1065Q908 1156 838.0 1236.5Q768 1317 690 1382Q766 1402 839.0 1424.5Q912 1447 977.5 1465.5Q1043 1484 1099.0 1496.5Q1155 1509 1198 1509Q1262 1509 1321.5 1487.0Q1381 1465 1440 1409L1481 1441Q1480 1442 1470.0 1453.5Q1460 1465 1440.0 1481.5Q1420 1498 1390.0 1516.5Q1360 1535 1319.5 1551.0Q1279 1567 1227.5 1577.5Q1176 1588 1113 1588ZM1742 55Q1686 55 1631.0 95.0Q1576 135 1520.0 203.5Q1464 272 1406.5 364.5Q1349 457 1288.0 561.5Q1227 666 1161.0 777.0Q1095 888 1023 995Q1143 962 1251.5 909.0Q1360 856 1452.5 790.0Q1545 724 1619.5 648.5Q1694 573 1746.5 494.0Q1799 415 1827.0 337.5Q1855 260 1855 189Q1855 152 1846.0 126.5Q1837 101 1821.5 85.0Q1806 69 1785.5 62.0Q1765 55 1742 55ZM225 1514Q299 1514 365.0 1493.5Q431 1473 493 1437Q427 1418 365.5 1406.0Q304 1394 247 1394Q179 1394 147.5 1414.0Q116 1434 116 1460Q116 1468 120.5 1477.5Q125 1487 137.0 1495.0Q149 1503 170.0 1508.5Q191 1514 225 1514Z", "ajuste": {"esc": 1.05, "dx": -80, "fx": 1.04, "fy": 0.92, "fh": 0.4}},
+  {"id": "F17", "nome": "Alex Brush", "w": 856, "h": 788, "d": "M542 788Q486 788 427.0 771.5Q368 755 315.5 723.0Q263 691 225 647Q145 727 73 727Q36 727 18.0 705.5Q0 684 0 650Q0 587 48 502Q93 422 120 418Q140 418 161 459L224 581Q277 510 335 428Q253 391 253 321Q253 291 267.5 265.5Q282 240 305.0 224.0Q328 208 352 208Q385 208 400 239Q402 242 400.5 245.0Q399 248 397 247Q390 239 377.0 233.0Q364 227 353 227Q332 227 314.5 243.5Q297 260 287.5 282.0Q278 304 280 321Q280 372 352 410Q369 385 389.0 355.5Q409 326 432 292Q631 0 763 0Q856 0 856 87Q856 166 779 273Q741 326 683.0 368.0Q625 410 560.5 434.5Q496 459 436 459Q422 459 408.5 457.5Q395 456 384 452Q358 486 324.0 528.0Q290 570 249 621Q267 646 300.5 671.0Q334 696 376.0 715.5Q418 735 459.0 747.0Q500 759 533 759Q571 759 603.0 750.5Q635 742 655.0 723.5Q675 705 675 675Q675 671 675.0 667.0Q675 663 674 659Q674 657 673.5 656.0Q673 655 673 654Q673 644 679 644Q689 644 695.0 659.5Q701 675 701 684Q701 715 677.0 738.5Q653 762 616.5 775.0Q580 788 542 788ZM429 433Q480 433 538.0 409.5Q596 386 647.5 347.5Q699 309 731 264Q822 137 822 71Q822 43 806.0 30.0Q790 17 767 17Q717 17 643 101Q620 128 582.5 178.5Q545 229 494 303Q474 332 450.0 364.0Q426 396 400 430Q414 433 429 433ZM75 700Q94 700 117.5 686.5Q141 673 163.0 653.0Q185 633 199 614Q185 594 169.0 566.0Q153 538 134 501Q111 453 99 458Q81 461 60 522Q39 583 39 636Q39 700 75 700Z", "ajuste": {"esc": 1.05, "dx": -80, "fx": 1.06, "fy": 0.92, "fh": 0.42}},
+  {"id": "F18", "nome": "Berkshire Swash", "w": 1362, "h": 1511, "d": "M836 1268Q836 1311 846.5 1337.5Q857 1364 877.0 1379.0Q897 1394 927.5 1399.5Q958 1405 999 1405Q1065 1405 1118.0 1391.5Q1171 1378 1211.0 1361.5Q1251 1345 1278.5 1331.0Q1306 1317 1321 1317Q1340 1317 1351.0 1329.0Q1362 1341 1362 1364Q1362 1404 1354.0 1421.5Q1346 1439 1321 1448Q1230 1480 1116.0 1495.5Q1002 1511 858 1511Q751 1511 683.0 1501.5Q615 1492 576.0 1468.0Q537 1444 522.5 1402.5Q508 1361 508 1296V160Q508 138 503.0 125.0Q498 112 489.0 104.5Q480 97 467.5 94.5Q455 92 440 92Q418 92 385.5 99.0Q353 106 317.0 120.0Q281 134 244.5 154.5Q208 175 179.5 201.0Q151 227 133.0 259.0Q115 291 115 328Q115 360 123.5 379.0Q132 398 143.0 407.5Q154 417 165.5 419.5Q177 422 182 422Q207 422 223.0 413.5Q239 405 252.0 395.5Q265 386 276.5 377.5Q288 369 303 369Q315 369 328.5 374.5Q342 380 353.5 392.0Q365 404 373.0 423.5Q381 443 381 471Q381 511 365.5 540.0Q350 569 325.5 588.5Q301 608 269.5 617.5Q238 627 207 627Q159 627 120.5 610.5Q82 594 55.0 565.0Q28 536 14.0 497.0Q0 458 0 414Q0 345 25.0 287.5Q50 230 93.5 184.0Q137 138 195.5 103.5Q254 69 322.0 46.0Q390 23 464.0 11.5Q538 0 612 0Q694 0 739.5 15.5Q785 31 806.5 53.0Q828 75 832.0 99.0Q836 123 836 139Z"},
+  {"id": "F19", "nome": "Lobster", "w": 657, "h": 990, "d": "M354 886Q304 846 268.5 821.5Q233 797 191.5 780.0Q150 763 107 763Q92 763 84 764L233 71Q166 98 129.5 153.5Q93 209 93 289Q93 326 100.0 340.5Q107 355 107 357Q53 357 26.5 334.5Q0 312 0 260Q0 196 52.5 135.5Q105 75 187.0 37.5Q269 0 351 0Q365 0 391 2L237 720Q265 727 294.5 740.5Q324 754 366 777Q431 812 477.0 830.5Q523 849 573 849Q618 849 657 833Q649 906 621.5 948.0Q594 990 553 990Q508 990 464.5 964.5Q421 939 354 886Z", "ajuste": {"fx": 0.86, "fy": 0.72}},
+  {"id": "F20", "nome": "UnifrakturMaguntia", "w": 1082.1, "h": 1469.4, "d": "M32.5974025974026 1250Q7.597402597402599 1257 1.0974025974025992 1236.0Q-5.402597402597401 1215 26.5974025974026 1203Q83.5974025974026 1180 138.5974025974026 1140.5Q193.5974025974026 1101 263.5974025974026 1012.5Q333.5974025974026 924 279.0974025974026 836.5Q224.5974025974026 749 164.5974025974026 659Q111.5974025974026 584 89.0974025974026 499.0Q66.5974025974026 414 88.5974025974026 339Q132.5974025974026 186 269.0974025974026 93.0Q405.5974025974026 0 615.5974025974026 0Q1077.5974025974026 1 1073.5974025974026 409Q1072.5974025974026 600 913.0974025974026 686.5Q753.5974025974026 773 576.5974025974026 684Q543.5974025974026 669 552.0974025974026 650.5Q560.5974025974026 632 586.5974025974026 642Q688.5974025974026 684 781.5974025974026 631.0Q874.5974025974026 578 883.5974025974026 427Q893.5974025974026 250 817.0974025974026 151.5Q740.5974025974026 53 611.5974025974026 44Q485.5974025974026 44 405.5974025974026 113.5Q325.5974025974026 183 325.5974025974026 276Q325.5974025974026 339 351.5974025974026 395.0Q377.5974025974026 451 410.5974025974026 503Q470.5974025974026 600 499.0974025974026 724.0Q527.5974025974026 848 319.5974025974026 1010Q309.5974025974026 1018 311.0974025974026 1027.0Q312.5974025974026 1036 324.5974025974026 1039Q466.5974025974026 1089 588.5974025974026 1191Q705.5974025974026 1289 836.0974025974026 1287.0Q966.5974025974026 1285 1035.5974025974026 1184Q1051.5974025974026 1161 1071.0974025974026 1171.5Q1090.5974025974026 1182 1075.5974025974026 1206Q1026.5974025974026 1276 957.0974025974026 1346.0Q887.5974025974026 1416 795.0974025974026 1449.0Q702.5974025974026 1482 587.5974025974026 1461.5Q472.5974025974026 1441 333.5974025974026 1329Q258.5974025974026 1269 184.5974025974026 1243.0Q110.5974025974026 1217 32.5974025974026 1250Z", "ajuste": {"esc": 0.92, "dx": -60, "fx": 1.04, "fy": 0.82, "fh": 0.4}},
+  {"id": "F21", "nome": "Rye", "w": 1251.0, "h": 1597.0, "d": "M375 1570.0Q309 1570.0 258 1538.0Q207 1570.0 163.5 1570.0Q120 1570.0 92.0 1562.5Q64 1555.0 43 1542.0Q0 1516.0 0 1477.0Q0 1457.0 11 1442.0Q33 1459.0 67 1459.0Q156 1459.0 190 1383.0V894.0Q190 848.0 171 826.0Q141 789.0 68 753.0Q136 722.0 156 698.0Q190 659.0 190 610.0V188.0Q156 111.0 67 111.0Q33 111.0 11 128.0Q0 113.0 0.0 93.5Q0 74.0 11.5 57.0Q23 40.0 43 28.0Q89 0.0 148.5 0.0Q208 0.0 258 33.0Q310 0.0 374.0 0.0Q438 0.0 490 33.0Q546 0.0 592.0 0.0Q638 0.0 666.0 7.5Q694 15.0 715 28.0Q758 54.0 758 93.0Q758 113.0 747 128.0Q725 111.0 688.0 111.0Q651 111.0 613.5 130.5Q576 150.0 558 189.0V610.0Q558 659.0 579 683.0Q612 722.0 680 753.0Q607 789.0 587 812.0Q558 848.0 558 894.0V1331.0Q624 1436.0 723 1436.0Q968 1436.0 1038 1228.0Q1069 1136.0 1069.0 1059.5Q1069 983.0 1048 957.0Q1071 938.0 1095.5 938.0Q1120 938.0 1141.0 948.0Q1162 958.0 1179 978.0Q1214 1019.0 1214.0 1075.0Q1214 1131.0 1205 1161.0Q1251 1199.0 1251.0 1268.0Q1251 1337.0 1212 1380.0Q1245 1422.0 1245.0 1456.0Q1245 1490.0 1235.5 1514.5Q1226 1539.0 1209 1558.0Q1171 1597.0 1118 1597.0Q1092 1597.0 1070 1586.0Q1074 1564.0 1074 1542.0Q1074 1496.0 1032 1496.0Q1001 1496.0 946 1521.0Q840 1570.0 704.5 1570.0Q569 1570.0 493 1535.0Q441 1570.0 375 1570.0ZM286 1285.0Q336 1266.0 341 1154.0Q347 1042.0 347.0 844.0Q347 646.0 346.5 580.5Q346 515.0 345 475.0Q342 357.0 322.5 332.5Q303 308.0 286 300.0Q286 648.0 274 696.0Q260 736.0 206 753.0Q266 774.0 274 804.0Q286 852.0 286 1155.0Z", "ajuste": {"fx": 0.86, "fy": 0.72, "fh": 0.32}}
+];
+
+const LETRAS_ADICIONAIS = [{"id":"L01","nome":"Personalizado","fonte":"Desenho geométrico original","w":57.0,"h":76.0,"d":"M0.0 0.0H16.0V62.0H57.0V76.0H0.0V0.0Z","accent":"M0.0 0.0H16.0L0.0 16.0V0.0Z","grupo":"Monogramas anteriores","wordId":"L01"},{"id":"L02","nome":"Elegante","fonte":"Serifada itálica (Liberation Serif)","w":61.21,"h":77.0,"d":"M21.761999999999993 72.062H34.04999999999999Q44.96 72.062 51.10399999999999 70.913L57.477 54.893H61.21L56.272 77.0H0.0L0.5739999999999981 73.957L10.622999999999998 72.406L22.624000000000002 4.536000000000001L12.976999999999997 3.0429999999999993L13.550999999999995 0.0H46.395L45.82099999999999 3.0429999999999993L33.705999999999996 4.536000000000001L21.761999999999993 72.062Z","grupo":"Monogramas anteriores","wordId":"L02"},{"id":"L03","nome":"Editorial","fonte":"EB Garamond Regular","w":69.988,"h":77.0,"d":"M25.58 65.703Q25.58 68.56 26.942999999999998 69.728Q28.307000000000002 70.897 31.293000000000006 70.897H48.693Q51.16 70.897 53.108000000000004 70.183Q55.056 69.469 56.289 68.625Q57.522999999999996 67.781 58.821 65.898Q60.120000000000005 64.015 60.70399999999999 62.846999999999994Q61.288 61.678 62.456999999999994 59.016000000000005Q63.626000000000005 56.354 64.145 55.185Q65.314 52.718 67.651 52.718Q69.988 52.718 69.988 58.821Q69.988 61.288 68.3 67.196Q66.612 73.105 65.703 74.533Q64.924 76.091 64.275 76.546Q63.626000000000005 77.0 62.06699999999999 77.0Q60.769000000000005 77.0 43.888999999999996 76.675Q27.007999999999996 76.351 18.958 76.351Q16.231 76.351 12.79 76.481Q9.348999999999997 76.61 6.947000000000003 76.805Q4.545000000000002 77.0 4.284999999999997 77.0Q0.0 76.61 0.0 74.793Q0.0 73.884 1.0390000000000015 73.299Q2.076999999999998 72.715 4.219999999999999 72.001Q6.362000000000002 71.287 7.142000000000003 70.897Q10.387999999999998 69.469 11.816000000000003 67.326Q13.244 65.184 13.244 61.548V14.152999999999999Q13.244 12.985 13.179000000000002 12.011000000000003Q13.115000000000002 11.036999999999999 12.725000000000001 10.192999999999998Q12.335 9.348999999999997 12.140999999999998 8.829999999999998Q11.945999999999998 8.310000000000002 11.167000000000002 7.790999999999997Q10.387999999999998 7.2719999999999985 10.128 7.0120000000000005Q9.868000000000002 6.7520000000000024 8.634999999999998 6.298000000000002Q7.400999999999996 5.8430000000000035 6.947000000000003 5.713000000000001Q6.491999999999997 5.582999999999998 4.869 5.128999999999998Q3.246000000000002 4.674999999999997 2.5970000000000013 4.545000000000002Q0.5189999999999984 3.895000000000003 0.5189999999999984 2.3370000000000033Q0.5189999999999984 0.0 5.194000000000003 0.0Q7.790999999999997 0.0 12.530000000000001 0.32500000000000284Q17.270000000000003 0.6490000000000009 19.607 0.6490000000000009Q21.944000000000003 0.6490000000000009 26.813999999999993 0.32500000000000284Q31.682999999999993 0.0 33.89 0.0Q35.578 0.0 37.007000000000005 0.6490000000000009Q38.435 1.2980000000000018 38.435 2.3370000000000033Q38.435 3.895000000000003 36.486999999999995 4.545000000000002Q35.837999999999994 4.804000000000002 34.215 5.194000000000003Q32.592 5.582999999999998 32.072 5.777999999999999Q31.552999999999997 5.972999999999999 30.384 6.3629999999999995Q29.215999999999994 6.7520000000000024 28.825999999999993 7.0120000000000005Q28.436999999999998 7.2719999999999985 27.721999999999994 7.790999999999997Q27.007999999999996 8.310000000000002 26.748999999999995 8.829999999999998Q26.489000000000004 9.348999999999997 26.099000000000004 10.192999999999998Q25.709999999999994 11.036999999999999 25.644999999999996 12.011000000000003Q25.58 12.985 25.58 14.152999999999999V65.703Z","grupo":"Monogramas anteriores","wordId":"L03"},{"id":"L04","nome":"Literário","fonte":"Noto Serif Display Italic","w":63.304,"h":77.0,"d":"M0.0 77.0 0.21600000000000108 75.922H1.618000000000002Q5.177 75.922 8.033999999999999 74.574Q10.892000000000003 73.225 11.971000000000004 68.157L24.695999999999998 8.411999999999999Q25.126999999999995 6.686 25.126999999999995 5.392000000000003Q25.126999999999995 2.588000000000001 22.971000000000004 1.8329999999999984Q20.814000000000007 1.078000000000003 17.363 1.078000000000003H15.960999999999999L16.177 0.0H47.559L47.343 1.078000000000003H45.941Q42.382000000000005 1.078000000000003 39.525000000000006 2.3190000000000026Q36.667 3.5589999999999975 35.58800000000001 8.411999999999999L21.137 75.922H44.754999999999995Q48.961 75.922 51.92700000000001 73.98Q54.891999999999996 72.039 56.833 68.804Q58.775000000000006 65.569 59.852999999999994 61.902L62.226 53.81399999999999H63.304L57.696 77.0H0.0Z","grupo":"Monogramas anteriores","wordId":"L04"},{"id":"L05","nome":"Clássico marcante","fonte":"Liberation Serif Bold","w":71.488,"h":77.0,"d":"M39.849999999999994 4.192 27.964 5.685000000000002V70.913H43.638999999999996Q55.870000000000005 70.913 61.611999999999995 69.765L66.32 53.745000000000005H71.488L69.306 77.0H0.0V72.808L9.875999999999998 71.258V5.685000000000002L0.05799999999999983 4.192V0.0H39.849999999999994V4.192Z","grupo":"Monogramas anteriores","wordId":"L05"},{"id":"L06","nome":"Moderno","fonte":"Inter Display Bold","w":50.901999999999994,"h":77.0,"d":"M0.0 77.0H50.901999999999994V63.357H15.916000000000004V0.0H0.0V77.0Z","grupo":"Monogramas anteriores","wordId":"L06"},{"id":"L07","nome":"Minimalista","fonte":"Lato Light","w":42.06399999999999,"h":77.0,"d":"M42.06399999999999 72.266V77.0H0.0V0.0H5.604999999999997V72.266H42.06399999999999Z","grupo":"Monogramas anteriores","wordId":"L07"},{"id":"L08","nome":"Humanista","fonte":"Lato Heavy","w":45.69,"h":77.0,"d":"M45.69 64.052V77.0H0.0V0.0H15.920000000000002V64.052H45.69Z","grupo":"Monogramas anteriores","wordId":"L08"},{"id":"L09","nome":"Premium","fonte":"Noto Serif Display Light","w":55.54,"h":77.0,"d":"M0.0 77.0V75.922H2.912000000000006Q7.118000000000002 75.922 8.790000000000006 74.142Q10.461000000000006 72.363 10.461000000000006 67.402V9.381999999999998Q10.461000000000006 4.5290000000000035 8.790000000000006 2.804000000000002Q7.118000000000002 1.078000000000003 2.912000000000006 1.078000000000003H0.0V0.0H28.147V1.078000000000003H25.344Q21.137999999999998 1.078000000000003 19.466 2.857999999999997Q17.79500000000001 4.6370000000000005 17.79500000000001 9.597999999999999V75.922H42.383Q46.80400000000001 75.922 49.231 74.735Q51.657000000000004 73.549 52.736 70.583Q53.814 67.618 54.138 62.441L54.461000000000006 54.352999999999994H55.54L54.785000000000004 77.0H0.0Z","grupo":"Monogramas anteriores","wordId":"L09"},{"id":"L10","nome":"Geométrico suave","fonte":"Desenho vetorial","w":58.0,"h":72.0,"d":"M6.0 0.0Q0.0 0.0 0.0 6.0V65.0Q0.0 72.0 7.0 72.0H52.0Q58.0 72.0 58.0 66.0V64.0Q58.0 58.0 52.0 58.0H16.0V6.0Q16.0 0.0 10.0 0.0H6.0Z","grupo":"Monogramas anteriores","wordId":"L10"},{"id":"L11","nome":"Corte diagonal","fonte":"Desenho vetorial","w":63.0,"h":74.0,"d":"M0.0 0.0H19.0V56.0H63.0L47.0 74.0H0.0V0.0Z","accent":"M0.0 0.0H19.0L0.0 19.0V0.0Z","grupo":"Monogramas anteriores","wordId":"L11"},{"id":"L12","nome":"Fita","fonte":"Desenho vetorial","w":59.0,"h":74.0,"d":"M0.0 0.0H18.0V53.0Q18.0 58.0 24.0 58.0H59.0L46.0 74.0H15.0Q0.0 74.0 0.0 59.0V0.0Z","accent":"M0.0 0.0H18.0V18.0L0.0 0.0Z","grupo":"Monogramas anteriores","wordId":"L12"},{"id":"F22","nome":"MonteCarlo","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F23","nome":"Beau Rivage","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F24","nome":"Luxurious Script","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F25","nome":"Pinyon Script","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F26","nome":"Monsieur La Doulaise","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F27","nome":"Ballet","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F28","nome":"Imperial Script","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F29","nome":"Carattere","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F30","nome":"Allura","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F31","nome":"Italianno","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F32","nome":"Tangerine","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F33","nome":"The Nautigal","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F34","nome":"Ephesis","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F35","nome":"Sacramento","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F36","nome":"Mrs Saint Delafield","grupo":"Novas fontes pesquisadas","remota":true},{"id":"F37","nome":"Mr De Haviland","grupo":"Novas fontes pesquisadas","remota":true}];
+const META_FONTES = {"F01":{"family":"Playfair Display","style":"italic","weight":400,"grupo":"Fontes do Claude","pesquisa":"F22"},"F02":{"family":"Playfair Display","style":"normal","weight":900,"grupo":"Fontes do Claude"},"F03":{"family":"Abril Fatface","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F04":{"family":"DM Serif Display","style":"italic","weight":400,"grupo":"Fontes do Claude","pesquisa":"F23"},"F05":{"family":"Cormorant Garamond","style":"italic","weight":400,"grupo":"Fontes do Claude","pesquisa":"F21"},"F06":{"family":"Bodoni Moda","style":"italic","weight":400,"grupo":"Fontes do Claude","pesquisa":"F20"},"F07":{"family":"EB Garamond","style":"italic","weight":400,"grupo":"Fontes do Claude"},"F08":{"family":"Fraunces","style":"italic","weight":700,"grupo":"Fontes do Claude"},"F09":{"family":"Yeseva One","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F10":{"family":"Gloock","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F11":{"family":"Rozha One","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F12":{"family":"Libre Caslon Display","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F13":{"family":"Italiana","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F14":{"family":"Cinzel Decorative","style":"normal","weight":400,"grupo":"Fontes do Claude","pesquisa":"F24"},"F15":{"family":"Great Vibes","style":"normal","weight":400,"grupo":"Fontes do Claude","pesquisa":"F01"},"F16":{"family":"Parisienne","style":"normal","weight":400,"grupo":"Fontes do Claude","pesquisa":"F13"},"F17":{"family":"Alex Brush","style":"normal","weight":400,"grupo":"Fontes do Claude","pesquisa":"F10"},"F18":{"family":"Berkshire Swash","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F19":{"family":"Lobster","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F20":{"family":"UnifrakturMaguntia","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F21":{"family":"Rye","style":"normal","weight":400,"grupo":"Fontes do Claude"},"F22":{"family":"MonteCarlo","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F02"},"F23":{"family":"Beau Rivage","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F03"},"F24":{"family":"Luxurious Script","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F04"},"F25":{"family":"Pinyon Script","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F05"},"F26":{"family":"Monsieur La Doulaise","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F06"},"F27":{"family":"Ballet","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F07"},"F28":{"family":"Imperial Script","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F08"},"F29":{"family":"Carattere","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F09"},"F30":{"family":"Allura","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F11"},"F31":{"family":"Italianno","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F12"},"F32":{"family":"Tangerine","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F14"},"F33":{"family":"The Nautigal","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F15"},"F34":{"family":"Ephesis","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F16"},"F35":{"family":"Sacramento","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F17"},"F36":{"family":"Mrs Saint Delafield","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F18"},"F37":{"family":"Mr De Haviland","style":"normal","weight":400,"grupo":"Novas fontes pesquisadas","pesquisa":"F19"}};
+const PALAVRAS_LOCAIS = {"L01":{"w":4654,"h":1508,"glyphs":[{"d":"M1013 244V0H152V1451H452V244Z","x":-152,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":892,"y":1492},{"d":"M390 272Q429 227 474.5 209.0Q520 191 569 191Q620 191 661.5 209.5Q703 228 733.0 268.5Q763 309 779.0 374.0Q795 439 795 531Q795 613 782.0 670.5Q769 728 743.5 765.0Q718 802 681.0 819.0Q644 836 595 836Q530 836 482.5 807.5Q435 779 390 724ZM390 912Q451 973 525.0 1010.0Q599 1047 691 1047Q780 1047 851.5 1011.5Q923 976 973.5 910.0Q1024 844 1051.5 750.5Q1079 657 1079 541Q1079 416 1047.5 313.5Q1016 211 958.0 138.0Q900 65 819.5 25.0Q739 -15 640 -15Q592 -15 554.0 -5.5Q516 4 484.0 21.0Q452 38 425.0 61.5Q398 85 374 114L363 52Q356 23 340.0 11.5Q324 0 297 0H114V1491H390Z","x":1412,"y":1492},{"d":"M373 861Q422 949 486.0 1000.0Q550 1051 636 1051Q706 1051 750 1018L732 814Q727 794 716.5 786.5Q706 779 688 779Q672 779 642.0 783.5Q612 788 586 788Q548 788 518.5 777.0Q489 766 466.0 746.0Q443 726 424.5 697.0Q406 668 390 631V0H114V1031H277Q319 1031 335.0 1016.0Q351 1001 358 964Z","x":2554,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":3308,"y":1492},{"d":"M755 819Q744 802 732.5 794.5Q721 787 701 787Q681 787 660.0 797.0Q639 807 613.0 818.5Q587 830 553.5 840.0Q520 850 476 850Q409 850 372.0 822.5Q335 795 335 750Q335 719 356.0 698.0Q377 677 411.5 661.5Q446 646 490.0 632.5Q534 619 580.5 603.0Q627 587 671.0 566.0Q715 545 749.5 513.5Q784 482 805.0 437.5Q826 393 826 330Q826 255 798.5 191.5Q771 128 718.0 82.0Q665 36 586.0 10.0Q507 -16 404 -16Q351 -16 299.0 -6.5Q247 3 200.0 20.5Q153 38 112.0 61.0Q71 84 41 111L105 214Q116 232 132.5 242.0Q149 252 175 252Q200 252 221.0 239.5Q242 227 268.0 212.5Q294 198 329.5 185.5Q365 173 418 173Q458 173 487.0 182.0Q516 191 534.0 206.5Q552 222 560.5 241.5Q569 261 569 282Q569 316 547.5 337.5Q526 359 491.5 375.0Q457 391 412.0 404.0Q367 417 320.5 433.0Q274 449 229.5 471.0Q185 493 150.5 526.5Q116 560 94.5 609.0Q73 658 73 728Q73 792 98.0 849.5Q123 907 173.0 951.0Q223 995 297.5 1021.0Q372 1047 470 1047Q580 1047 670.0 1011.0Q760 975 818 917Z","x":3828,"y":1492}],"unit":2000},"L02":{"w":4857,"h":1441,"glyphs":[{"d":"M355 86H569Q759 86 866 106L977 385H1042L956 0H-24L-14 53L161 80L370 1262L202 1288L212 1341H784L774 1288L563 1262Z","x":24,"y":1421},{"d":"M292 70 449 45 441 0H114L267 870L138 895L146 940H445ZM507 1247Q507 1203 475.0 1171.0Q443 1139 398 1139Q354 1139 322.0 1171.0Q290 1203 290 1247Q290 1292 322.0 1324.0Q354 1356 398 1356Q443 1356 475.0 1324.0Q507 1292 507 1247Z","x":1163,"y":1421},{"d":"M305 1352 172 1376 180 1421H480L406 980Q389 866 367 787Q447 869 531.5 917.0Q616 965 687 965Q812 965 887.0 875.5Q962 786 962 631Q962 459 887.5 306.5Q813 154 682.0 67.0Q551 -20 396 -20Q308 -20 223.5 2.5Q139 25 76 64ZM248 107Q306 59 409 59Q511 59 597.5 134.5Q684 210 733.5 337.5Q783 465 783 605Q783 717 736.5 778.5Q690 840 612 840Q553 840 484.5 801.0Q416 762 354 701Z","x":1732,"y":1421},{"d":"M724 965Q774 965 803 957L759 711H716L678 838Q598 838 512.5 777.0Q427 716 356 616L249 0H83L236 870L118 895L126 940H403L372 728Q447 841 539.5 903.0Q632 965 724 965Z","x":2756,"y":1421},{"d":"M292 70 449 45 441 0H114L267 870L138 895L146 940H445ZM507 1247Q507 1203 475.0 1171.0Q443 1139 398 1139Q354 1139 322.0 1171.0Q290 1203 290 1247Q290 1292 322.0 1324.0Q354 1356 398 1356Q443 1356 475.0 1324.0Q507 1292 507 1247Z","x":3553,"y":1421},{"d":"M692 276Q692 125 596.0 52.5Q500 -20 305 -20Q167 -20 25 42L66 268H111L128 131Q154 103 201.5 81.0Q249 59 309 59Q528 59 528 238Q528 297 481.5 343.0Q435 389 330 440Q229 489 180.0 548.5Q131 608 131 688Q131 820 220.0 892.5Q309 965 467 965Q580 965 735 930L698 721H651L637 829Q574 885 471 885Q389 885 340.0 847.5Q291 810 291 731Q291 677 333.0 636.0Q375 595 492 535Q596 481 644.0 419.0Q692 357 692 276Z","x":4122,"y":1421}],"unit":2048},"L03":{"w":2189,"h":719,"glyphs":[{"d":"M210 567V96Q210 63 225.0 49.0Q240 35 287 35H433Q439 35 458.0 43.0Q477 51 489 61Q521 89 541 132Q552 162 563 162Q575 162 575 144Q575 143 574 141V139Q551 53 547 12Q545 -5 533 -5Q462 -5 349.0 -2.5Q236 0 190 0L55 -5Q27 -5 27 7Q27 18 49 24Q90 32 110.0 48.0Q130 64 130 96V560Q130 595 119.0 605.0Q108 615 69 622Q36 628 36 642Q36 653 65 653Q93 653 124.5 651.5Q156 650 177 650Q201 650 238.0 651.5Q275 653 303 653Q332 653 332 642Q332 628 299 622Q275 618 263.0 615.0Q251 612 236.5 606.0Q222 600 216.0 590.5Q210 581 210 567Z","x":-27,"y":705},{"d":"M66 565Q66 587 80.5 601.5Q95 616 116 616Q138 616 152.5 601.5Q167 587 167 565Q167 544 152.5 529.5Q138 515 116 515Q95 515 80.5 529.5Q66 544 66 565ZM162 434Q169 434 169 429Q160 337 160 294V62Q160 52 163.0 45.5Q166 39 175.0 34.5Q184 30 187.0 29.0Q190 28 203 24Q226 16 226 6Q226 -3 206 -3Q187 -3 164.5 -0.5Q142 2 125.0 2.0Q108 2 86.0 -0.5Q64 -3 44.0 -3.0Q24 -3 24 6Q24 16 47 24Q80 34 87 46Q90 53 90 62V279Q90 342 43 352Q35 354 35 365Q35 375 42 377Q71 384 99.5 398.5Q128 413 144.0 423.5Q160 434 162 434Z","x":557,"y":705},{"d":"M282 17Q338 17 371.5 67.5Q405 118 405 195Q405 261 368.0 317.0Q331 373 265 373Q241 373 211.0 364.0Q181 355 166 338Q145 316 145 253V132Q145 81 186.0 49.0Q227 17 282 17ZM75 105V566Q75 629 28 639Q20 641 20 652Q20 662 27 664Q50 669 69.5 676.0Q89 683 110.5 692.0Q132 701 140 704H141L142 705Q148 705 148 698Q148 697 147.0 682.0Q146 667 145.5 642.5Q145 618 145 593V388Q145 356 154 355Q189 384 230.0 399.0Q271 414 300 414Q377 414 428.5 356.5Q480 299 480 217Q480 121 423.0 53.5Q366 -14 259 -14Q222 -14 168.0 0.5Q114 15 113 15Q106 15 96.0 6.0Q86 -3 84 -3Q78 -3 73.0 0.5Q68 4 68 9V14Q69 20 70.5 28.5Q72 37 73.0 48.5Q74 60 74.5 75.0Q75 90 75 105Z","x":802,"y":705},{"d":"M160 264V67Q161 40 214 24Q237 16 237 6Q237 -3 217 -3Q196 -3 171.5 -0.5Q147 2 130.0 2.0Q113 2 91.5 -0.5Q70 -3 49 -3Q29 -3 29 6Q29 16 52 24Q65 28 71.0 30.5Q77 33 83.5 41.0Q90 49 90 62V277Q90 340 49 349Q39 351 39 362Q39 372 48 374Q66 378 84.0 385.5Q102 393 112.0 399.5Q122 406 138.0 416.0Q154 426 159 429Q160 429 160.0 429.5Q160 430 161 430Q165 430 167 423Q167 396 164 348Q164 346 165 346Q167 346 171.0 351.0Q175 356 180.5 362.5Q186 369 189 371Q237 414 281 414Q302 414 315.5 405.0Q329 396 329 382Q329 366 316.5 348.0Q304 330 290 330Q282 330 261.0 339.0Q240 348 230 348Q201 348 180.5 329.0Q160 310 160 264Z","x":1317,"y":705},{"d":"M66 565Q66 587 80.5 601.5Q95 616 116 616Q138 616 152.5 601.5Q167 587 167 565Q167 544 152.5 529.5Q138 515 116 515Q95 515 80.5 529.5Q66 544 66 565ZM162 434Q169 434 169 429Q160 337 160 294V62Q160 52 163.0 45.5Q166 39 175.0 34.5Q184 30 187.0 29.0Q190 28 203 24Q226 16 226 6Q226 -3 206 -3Q187 -3 164.5 -0.5Q142 2 125.0 2.0Q108 2 86.0 -0.5Q64 -3 44.0 -3.0Q24 -3 24 6Q24 16 47 24Q80 34 87 46Q90 53 90 62V279Q90 342 43 352Q35 354 35 365Q35 375 42 377Q71 384 99.5 398.5Q128 413 144.0 423.5Q160 434 162 434Z","x":1651,"y":705},{"d":"M176 388Q147 388 130.0 370.0Q113 352 113 322Q113 304 130.0 284.0Q147 264 159.5 255.5Q172 247 198 231Q223 215 238.0 204.0Q253 193 273.0 164.5Q293 136 293 106Q293 -14 149 -14Q112 -14 80.0 -1.5Q48 11 43 22Q32 45 30 83Q30 92 47 92Q61 92 62 85Q67 59 96.0 36.0Q125 13 155 13Q190 13 207.5 32.0Q225 51 225 83Q225 107 207.0 126.5Q189 146 149 174Q104 206 78.5 234.5Q53 263 53 296Q53 345 86.0 379.5Q119 414 187 414Q239 414 262 391Q279 370 279 313Q279 309 273 309Q265 309 252.0 316.5Q239 324 239 330Q238 352 219.0 370.0Q200 388 176 388Z","x":1896,"y":705}],"unit":1000},"L04":{"w":2720,"h":770,"glyphs":[{"d":"M-18 0 -16 10H-3Q30 10 56.5 22.5Q83 35 93 82L211 636Q215 652 215 664Q215 690 195.0 697.0Q175 704 143 704H130L132 714H423L421 704H408Q375 704 348.5 692.5Q322 681 312 636L178 10H397Q436 10 463.5 28.0Q491 46 509.0 76.0Q527 106 537 140L559 215H569L517 0Z","x":18,"y":760},{"d":"M220 636Q200 636 187.0 647.5Q174 659 174 686Q174 719 188.0 735.0Q202 751 224 751Q244 751 257.0 740.5Q270 730 270 701Q270 663 254.0 649.5Q238 636 220 636ZM151 -10Q111 -10 89.5 19.0Q68 48 68 93Q68 115 72.0 142.0Q76 169 81.0 196.0Q86 223 90 242L136 458Q139 473 139 484Q139 511 122.5 518.5Q106 526 78 526H65L67 536H246L178 215Q176 204 172.0 183.0Q168 162 165.5 140.0Q163 118 163 104Q163 31 206 31Q228 31 245.0 38.5Q262 46 280 58L286 50Q264 31 226.5 10.5Q189 -10 151 -10Z","x":638,"y":760},{"d":"M232 -10Q167 -10 123 31L70 -3H38L177 650Q182 670 184.0 682.5Q186 695 186 703Q186 733 165.5 741.5Q145 750 116 750H108L110 760H299L251 535Q247 517 240.5 491.0Q234 465 227.0 441.0Q220 417 216 403H218Q255 470 298.5 508.0Q342 546 403 546Q462 546 496.0 500.0Q530 454 530 365Q530 304 510.0 238.5Q490 173 451.5 116.5Q413 60 357.5 25.0Q302 -10 232 -10ZM225 1Q266 1 298.5 26.5Q331 52 355.5 94.5Q380 137 396.0 188.0Q412 239 420.0 290.0Q428 341 428 383Q428 457 413.0 491.5Q398 526 368 526Q338 526 311.0 505.5Q284 485 263.0 455.0Q242 425 228.0 395.0Q214 365 210 346L143 37Q156 21 176.5 11.0Q197 1 225 1Z","x":940,"y":760},{"d":"M147 434Q150 448 151.5 461.5Q153 475 153 479Q153 509 127.5 517.5Q102 526 73 526H65L67 536H250L227 392H229Q249 433 271.5 468.0Q294 503 325.5 524.5Q357 546 403 546Q445 546 465.0 526.5Q485 507 485 477Q485 442 464.5 421.5Q444 401 400 401Q401 409 401.0 416.5Q401 424 401 431Q401 469 390.5 490.5Q380 512 351 512Q330 512 309.0 493.5Q288 475 269.5 447.0Q251 419 238.5 389.5Q226 360 221 338L149 0H56Z","x":1503,"y":760},{"d":"M220 636Q200 636 187.0 647.5Q174 659 174 686Q174 719 188.0 735.0Q202 751 224 751Q244 751 257.0 740.5Q270 730 270 701Q270 663 254.0 649.5Q238 636 220 636ZM151 -10Q111 -10 89.5 19.0Q68 48 68 93Q68 115 72.0 142.0Q76 169 81.0 196.0Q86 223 90 242L136 458Q139 473 139 484Q139 511 122.5 518.5Q106 526 78 526H65L67 536H246L178 215Q176 204 172.0 183.0Q168 162 165.5 140.0Q163 118 163 104Q163 31 206 31Q228 31 245.0 38.5Q262 46 280 58L286 50Q264 31 226.5 10.5Q189 -10 151 -10Z","x":1981,"y":760},{"d":"M190 -10Q115 -10 70.0 20.5Q25 51 25 103Q25 130 37.5 144.5Q50 159 66.0 164.0Q82 169 94 169Q93 161 92.5 153.0Q92 145 92 137Q92 80 116.0 40.0Q140 0 194 0Q247 0 278.5 31.0Q310 62 310 116Q310 163 287.0 189.5Q264 216 209 241Q154 267 121.0 301.5Q88 336 88 396Q88 461 140.5 503.0Q193 545 281 545Q336 545 370.0 531.0Q404 517 420.5 495.0Q437 473 437 450Q437 419 415.5 403.5Q394 388 362 388Q363 396 363.5 403.5Q364 411 364 418Q364 467 343.5 501.0Q323 535 274 535Q219 535 197.0 503.0Q175 471 175 430Q175 384 200.0 359.0Q225 334 277 310Q332 285 364.5 249.0Q397 213 397 155Q397 82 341.5 36.0Q286 -10 190 -10Z","x":2283,"y":760}],"unit":1000},"L05":{"w":5264,"h":1441,"glyphs":[{"d":"M729 1268 522 1242V106H795Q1008 106 1108 126L1190 405H1280L1242 0H35V73L207 100V1242L36 1268V1341H729Z","x":-35,"y":1421},{"d":"M436 90 539 66V0H45V66L147 90V850L51 874V940H436ZM137 1268Q137 1333 182.5 1377.0Q228 1421 291 1421Q355 1421 399.5 1376.5Q444 1332 444 1268Q444 1205 400.0 1159.5Q356 1114 291 1114Q227 1114 182.0 1158.5Q137 1203 137 1268Z","x":1331,"y":1421},{"d":"M763 497Q763 682 717.5 768.0Q672 854 568 854Q530 854 485.0 845.5Q440 837 411 820V101Q475 85 568 85Q667 85 715.0 181.5Q763 278 763 497ZM122 1333 26 1356V1421H411V1076Q411 983 401 887Q441 920 516.5 942.5Q592 965 664 965Q868 965 962.0 853.0Q1056 741 1056 496Q1056 254 935.5 117.0Q815 -20 596 -20Q434 -20 122 48Z","x":1900,"y":1421},{"d":"M461 745Q569 865 654.5 917.5Q740 970 811 970H865V627H809L750 753Q687 753 607.0 725.5Q527 698 466 661V90L617 66V0H55V66L177 90V850L55 874V940H450Z","x":3039,"y":1421},{"d":"M436 90 539 66V0H45V66L147 90V850L51 874V940H436ZM137 1268Q137 1333 182.5 1377.0Q228 1421 291 1421Q355 1421 399.5 1376.5Q444 1332 444 1268Q444 1205 400.0 1159.5Q356 1114 291 1114Q227 1114 182.0 1158.5Q137 1203 137 1268Z","x":3948,"y":1421},{"d":"M747 298Q747 141 650.5 60.5Q554 -20 370 -20Q294 -20 202.5 -3.5Q111 13 64 31V287H130L168 155Q203 120 260.0 96.5Q317 73 376 73Q463 73 505.5 110.5Q548 148 548 206Q548 261 507.0 294.0Q466 327 328 370Q183 415 122.5 493.0Q62 571 62 685Q62 813 157.0 889.0Q252 965 402 965Q505 965 679 936V695H613L581 805Q552 834 499.5 852.5Q447 871 400 871Q328 871 293.5 841.5Q259 812 259 761Q259 708 302.0 674.0Q345 640 479 600Q625 555 686.0 481.5Q747 408 747 298Z","x":4517,"y":1421}],"unit":2048},"L06":{"w":5034,"h":1529,"glyphs":[{"d":"M111 0H1096V264H419V1490H111Z","x":-111,"y":1503},{"d":"M104 0H399V1056H104ZM251 1189C348 1189 419 1256 419 1346C419 1436 348 1503 251 1503C154 1503 83 1436 83 1346C83 1256 154 1189 251 1189Z","x":1029,"y":1503},{"d":"M709 -22C985 -22 1166 198 1166 529C1166 853 981 1078 711 1078C574 1078 468 1024 400 910H399V1490H104V0H395V162H396C457 39 570 -22 709 -22ZM633 218C484 218 385 340 385 529C385 717 484 840 633 840C776 840 869 727 869 529C869 331 776 218 633 218Z","x":1532,"y":1503},{"d":"M104 0H399V572C399 731 488 815 609 815C659 815 714 811 736 810V1061C712 1062 683 1063 649 1063C510 1063 430 1003 391 876H388V1056H104Z","x":2756,"y":1503},{"d":"M104 0H399V1056H104ZM251 1189C348 1189 419 1256 419 1346C419 1436 348 1503 251 1503C154 1503 83 1436 83 1346C83 1256 154 1189 251 1189Z","x":3520,"y":1503},{"d":"M543 -26C819 -26 1011 112 1011 323C1011 478 913 570 700 612L500 651C419 668 372 703 372 757C372 820 433 869 534 869C638 869 710 806 712 721H985C979 941 799 1078 526 1078C251 1078 78 946 78 746C78 582 187 478 392 438L577 402C663 385 714 352 714 296C714 231 647 185 538 185C423 185 355 240 344 332H54C72 105 269 -26 543 -26Z","x":4023,"y":1503}],"unit":2048},"L07":{"w":4257,"h":1471,"glyphs":[{"d":"M982 87V0H209V1415H312V87Z","x":-209,"y":1455},{"d":"M270 995V0H175V995ZM311 1338Q311 1320 303.5 1304.5Q296 1289 284.0 1277.0Q272 1265 256.0 1258.0Q240 1251 222 1251Q204 1251 188.0 1258.0Q172 1265 160.0 1277.0Q148 1289 141.0 1304.5Q134 1320 134 1338Q134 1356 141.0 1372.5Q148 1389 160.0 1401.0Q172 1413 188.0 1420.0Q204 1427 222 1427Q240 1427 256.0 1420.0Q272 1413 284.0 1401.0Q296 1389 303.5 1372.5Q311 1356 311 1338Z","x":803,"y":1455},{"d":"M260 217Q318 131 387.5 96.5Q457 62 544 62Q633 62 699.5 94.0Q766 126 810.5 185.5Q855 245 877.0 330.0Q899 415 899 521Q899 727 817.0 831.0Q735 935 587 935Q481 935 402.0 884.0Q323 833 260 742ZM260 822Q325 910 412.0 960.5Q499 1011 614 1011Q704 1011 775.0 978.0Q846 945 895.5 883.0Q945 821 971.0 730.5Q997 640 997 525Q997 404 968.0 304.5Q939 205 883.5 134.5Q828 64 748.0 25.5Q668 -13 565 -13Q459 -13 384.5 27.5Q310 68 256 148L249 25Q246 0 222 0H164V1455H260Z","x":1248,"y":1455},{"d":"M255 755Q278 816 307.5 863.5Q337 911 375.5 944.0Q414 977 461.5 994.5Q509 1012 567 1012Q598 1012 628.0 1006.5Q658 1001 681 987L673 921Q668 905 654 905Q642 905 617.5 912.0Q593 919 553 919Q495 919 450.5 901.5Q406 884 370.5 849.0Q335 814 308.5 762.5Q282 711 260 644V0H164V995H215Q232 995 239.0 988.0Q246 981 248 964Z","x":2350,"y":1455},{"d":"M270 995V0H175V995ZM311 1338Q311 1320 303.5 1304.5Q296 1289 284.0 1277.0Q272 1265 256.0 1258.0Q240 1251 222 1251Q204 1251 188.0 1258.0Q172 1265 160.0 1277.0Q148 1289 141.0 1304.5Q134 1320 134 1338Q134 1356 141.0 1372.5Q148 1389 160.0 1401.0Q172 1413 188.0 1420.0Q204 1427 222 1427Q240 1427 256.0 1420.0Q272 1413 284.0 1401.0Q296 1389 303.5 1372.5Q311 1356 311 1338Z","x":3057,"y":1455},{"d":"M711 872Q703 858 688 858Q677 858 660.0 870.5Q643 883 614.5 898.5Q586 914 544.0 926.5Q502 939 442 939Q388 939 343.5 923.5Q299 908 267.5 882.0Q236 856 219.0 821.5Q202 787 202 749Q202 702 226.0 671.0Q250 640 288.5 618.0Q327 596 377.0 580.0Q427 564 478.5 548.0Q530 532 580.0 512.5Q630 493 668.5 464.0Q707 435 731.0 393.0Q755 351 755 291Q755 226 732.0 170.0Q709 114 664.5 73.0Q620 32 555.0 8.0Q490 -16 406 -16Q301 -16 225.0 17.5Q149 51 89 105L111 139Q116 147 122.5 151.0Q129 155 140 155Q153 155 171.5 139.0Q190 123 221.0 104.5Q252 86 297.5 70.0Q343 54 410 54Q473 54 521.0 71.5Q569 89 601.0 119.0Q633 149 649.5 189.5Q666 230 666 275Q666 325 642.0 358.0Q618 391 579.0 414.0Q540 437 490.5 453.0Q441 469 389.0 485.0Q337 501 287.5 520.0Q238 539 199.0 568.0Q160 597 136.0 638.5Q112 680 112 742Q112 795 135.0 844.0Q158 893 200.5 930.0Q243 967 304.0 989.0Q365 1011 441 1011Q532 1011 602.5 985.0Q673 959 731 905Z","x":3502,"y":1455}],"unit":2000},"L08":{"w":4654,"h":1508,"glyphs":[{"d":"M1013 244V0H152V1451H452V244Z","x":-152,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":892,"y":1492},{"d":"M390 272Q429 227 474.5 209.0Q520 191 569 191Q620 191 661.5 209.5Q703 228 733.0 268.5Q763 309 779.0 374.0Q795 439 795 531Q795 613 782.0 670.5Q769 728 743.5 765.0Q718 802 681.0 819.0Q644 836 595 836Q530 836 482.5 807.5Q435 779 390 724ZM390 912Q451 973 525.0 1010.0Q599 1047 691 1047Q780 1047 851.5 1011.5Q923 976 973.5 910.0Q1024 844 1051.5 750.5Q1079 657 1079 541Q1079 416 1047.5 313.5Q1016 211 958.0 138.0Q900 65 819.5 25.0Q739 -15 640 -15Q592 -15 554.0 -5.5Q516 4 484.0 21.0Q452 38 425.0 61.5Q398 85 374 114L363 52Q356 23 340.0 11.5Q324 0 297 0H114V1491H390Z","x":1412,"y":1492},{"d":"M373 861Q422 949 486.0 1000.0Q550 1051 636 1051Q706 1051 750 1018L732 814Q727 794 716.5 786.5Q706 779 688 779Q672 779 642.0 783.5Q612 788 586 788Q548 788 518.5 777.0Q489 766 466.0 746.0Q443 726 424.5 697.0Q406 668 390 631V0H114V1031H277Q319 1031 335.0 1016.0Q351 1001 358 964Z","x":2554,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":3308,"y":1492},{"d":"M755 819Q744 802 732.5 794.5Q721 787 701 787Q681 787 660.0 797.0Q639 807 613.0 818.5Q587 830 553.5 840.0Q520 850 476 850Q409 850 372.0 822.5Q335 795 335 750Q335 719 356.0 698.0Q377 677 411.5 661.5Q446 646 490.0 632.5Q534 619 580.5 603.0Q627 587 671.0 566.0Q715 545 749.5 513.5Q784 482 805.0 437.5Q826 393 826 330Q826 255 798.5 191.5Q771 128 718.0 82.0Q665 36 586.0 10.0Q507 -16 404 -16Q351 -16 299.0 -6.5Q247 3 200.0 20.5Q153 38 112.0 61.0Q71 84 41 111L105 214Q116 232 132.5 242.0Q149 252 175 252Q200 252 221.0 239.5Q242 227 268.0 212.5Q294 198 329.5 185.5Q365 173 418 173Q458 173 487.0 182.0Q516 191 534.0 206.5Q552 222 560.5 241.5Q569 261 569 282Q569 316 547.5 337.5Q526 359 491.5 375.0Q457 391 412.0 404.0Q367 417 320.5 433.0Q274 449 229.5 471.0Q185 493 150.5 526.5Q116 560 94.5 609.0Q73 658 73 728Q73 792 98.0 849.5Q123 907 173.0 951.0Q223 995 297.5 1021.0Q372 1047 470 1047Q580 1047 670.0 1011.0Q760 975 818 917Z","x":3828,"y":1492}],"unit":2000},"L09":{"w":2583,"h":770,"glyphs":[{"d":"M43 0V10H70Q109 10 124.5 26.5Q140 43 140 89V627Q140 672 124.5 688.0Q109 704 70 704H43V714H304V704H278Q239 704 223.5 687.5Q208 671 208 625V10H436Q477 10 499.5 21.0Q522 32 532.0 59.5Q542 87 545 135L548 210H558L551 0Z","x":-43,"y":760},{"d":"M154 644Q140 644 130.5 654.5Q121 665 121 693Q121 720 130.5 730.5Q140 741 154 741Q168 741 177.5 730.5Q187 720 187 693Q187 665 177.5 654.5Q168 644 154 644ZM27 0V10H47Q96 10 111.5 24.5Q127 39 127 86V448Q127 496 111.5 511.0Q96 526 52 526H42V536H191V88Q191 40 206.5 25.0Q222 10 271 10H292V0Z","x":562,"y":760},{"d":"M338 -10Q276 -10 234.5 25.0Q193 60 178 140H176V0H19V10H33Q82 10 97.5 24.5Q113 39 113 86V672Q113 720 97.5 735.0Q82 750 37 750H22V760H177V569Q177 541 176.5 493.5Q176 446 175 392H177Q208 545 342 545Q439 545 487.0 477.0Q535 409 535 268Q535 131 483.0 60.5Q431 -10 338 -10ZM330 5Q400 5 434.5 69.0Q469 133 469 270Q469 409 437.0 469.5Q405 530 329 530Q249 530 212.5 463.0Q176 396 176 269Q176 138 211.5 71.5Q247 5 330 5Z","x":864,"y":760},{"d":"M35 0V10H52Q96 10 111.5 25.0Q127 40 127 87V450Q127 497 111.5 511.5Q96 526 47 526H38V536H190V418H192Q200 447 216.0 476.5Q232 506 260.0 525.5Q288 545 332 545Q376 545 401.0 525.5Q426 506 426 474Q426 451 411.5 436.0Q397 421 363 421Q363 475 345.0 497.0Q327 519 298 519Q268 519 248.0 500.0Q228 481 215.5 449.0Q203 417 197.0 378.5Q191 340 191 302V90Q191 41 206.5 25.5Q222 10 266 10H289V0Z","x":1458,"y":760},{"d":"M154 644Q140 644 130.5 654.5Q121 665 121 693Q121 720 130.5 730.5Q140 741 154 741Q168 741 177.5 730.5Q187 720 187 693Q187 665 177.5 654.5Q168 644 154 644ZM27 0V10H47Q96 10 111.5 24.5Q127 39 127 86V448Q127 496 111.5 511.0Q96 526 52 526H42V536H191V88Q191 40 206.5 25.0Q222 10 271 10H292V0Z","x":1899,"y":760},{"d":"M210 -10Q131 -10 92.5 21.0Q54 52 54 96Q54 127 69.0 139.5Q84 152 100 152Q100 77 123.0 38.5Q146 0 211 0Q267 0 297.5 31.5Q328 63 328 119Q328 149 318.5 169.0Q309 189 284.5 206.0Q260 223 215 244Q157 272 124.0 296.0Q91 320 77.0 347.5Q63 375 63 412Q63 474 106.0 509.0Q149 544 224 544Q294 544 329.0 514.5Q364 485 364 449Q364 426 351.0 412.0Q338 398 313 398Q313 475 290.0 504.5Q267 534 220 534Q168 534 142.0 507.0Q116 480 116 431Q116 397 130.5 375.5Q145 354 174.0 336.5Q203 319 245 299Q299 275 329.0 251.5Q359 228 370.5 201.5Q382 175 382 140Q382 69 335.0 29.5Q288 -10 210 -10Z","x":2201,"y":760}],"unit":1000},"L10":{"w":4440,"h":1489,"glyphs":[{"d":"M996 163V0H183V1433H376V163Z","x":-183,"y":1473},{"d":"M329 1013V0H151V1013ZM367 1331Q367 1305 356.5 1282.5Q346 1260 328.5 1242.5Q311 1225 287.5 1215.0Q264 1205 238 1205Q212 1205 189.5 1215.0Q167 1225 150.0 1242.5Q133 1260 123.0 1282.5Q113 1305 113 1331Q113 1357 123.0 1380.5Q133 1404 150.0 1421.5Q167 1439 189.5 1449.0Q212 1459 238 1459Q264 1459 287.5 1449.0Q311 1439 328.5 1421.5Q346 1404 356.5 1380.5Q367 1357 367 1331Z","x":844,"y":1473},{"d":"M320 244Q369 178 427.5 151.0Q486 124 556 124Q699 124 775.0 225.0Q851 326 851 526Q851 712 783.5 799.5Q716 887 591 887Q504 887 439.5 847.0Q375 807 320 734ZM320 867Q384 941 464.5 985.0Q545 1029 650 1029Q739 1029 810.5 995.0Q882 961 932.0 896.5Q982 832 1008.5 740.0Q1035 648 1035 533Q1035 410 1005.0 309.0Q975 208 918.5 136.5Q862 65 781.0 25.5Q700 -14 599 -14Q499 -14 430.5 23.5Q362 61 311 130L302 38Q294 0 256 0H141V1473H320Z","x":1324,"y":1473},{"d":"M310 810Q358 914 428.0 972.5Q498 1031 599 1031Q631 1031 660.5 1024.0Q690 1017 713 1002L700 869Q694 844 670 844Q656 844 629.0 850.0Q602 856 568 856Q520 856 482.5 842.0Q445 828 415.5 800.5Q386 773 362.5 732.5Q339 692 320 640V0H141V1013H243Q272 1013 283.0 1002.0Q294 991 298 964Z","x":2444,"y":1473},{"d":"M329 1013V0H151V1013ZM367 1331Q367 1305 356.5 1282.5Q346 1260 328.5 1242.5Q311 1225 287.5 1215.0Q264 1205 238 1205Q212 1205 189.5 1215.0Q167 1225 150.0 1242.5Q133 1260 123.0 1282.5Q113 1305 113 1331Q113 1357 123.0 1380.5Q133 1404 150.0 1421.5Q167 1439 189.5 1449.0Q212 1459 238 1459Q264 1459 287.5 1449.0Q311 1439 328.5 1421.5Q346 1404 356.5 1380.5Q367 1357 367 1331Z","x":3172,"y":1473},{"d":"M731 846Q719 824 694 824Q679 824 660.0 835.0Q641 846 613.5 859.5Q586 873 548.0 884.5Q510 896 458 896Q413 896 377.0 884.5Q341 873 315.5 853.0Q290 833 276.5 806.5Q263 780 263 749Q263 710 285.5 684.0Q308 658 345.0 639.0Q382 620 429.0 605.5Q476 591 525.5 574.5Q575 558 622.0 538.0Q669 518 706.0 488.0Q743 458 765.5 414.5Q788 371 788 310Q788 240 763.0 180.5Q738 121 689.0 77.5Q640 34 569.0 9.0Q498 -16 405 -16Q299 -16 213.0 18.5Q127 53 67 107L109 175Q117 188 128.0 195.0Q139 202 156 202Q174 202 194.0 188.0Q214 174 242.5 157.0Q271 140 312.0 126.0Q353 112 414 112Q466 112 505.0 125.5Q544 139 570.0 162.0Q596 185 608.5 215.0Q621 245 621 279Q621 321 598.5 348.5Q576 376 539.0 395.5Q502 415 454.5 429.5Q407 444 357.5 460.0Q308 476 260.5 496.5Q213 517 176.0 548.0Q139 579 116.5 624.5Q94 670 94 735Q94 793 118.0 846.5Q142 900 188.0 940.5Q234 981 301.0 1005.0Q368 1029 454 1029Q554 1029 633.5 997.5Q713 966 771 911Z","x":3652,"y":1473}],"unit":2000},"L11":{"w":4654,"h":1508,"glyphs":[{"d":"M1013 244V0H152V1451H452V244Z","x":-152,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":892,"y":1492},{"d":"M390 272Q429 227 474.5 209.0Q520 191 569 191Q620 191 661.5 209.5Q703 228 733.0 268.5Q763 309 779.0 374.0Q795 439 795 531Q795 613 782.0 670.5Q769 728 743.5 765.0Q718 802 681.0 819.0Q644 836 595 836Q530 836 482.5 807.5Q435 779 390 724ZM390 912Q451 973 525.0 1010.0Q599 1047 691 1047Q780 1047 851.5 1011.5Q923 976 973.5 910.0Q1024 844 1051.5 750.5Q1079 657 1079 541Q1079 416 1047.5 313.5Q1016 211 958.0 138.0Q900 65 819.5 25.0Q739 -15 640 -15Q592 -15 554.0 -5.5Q516 4 484.0 21.0Q452 38 425.0 61.5Q398 85 374 114L363 52Q356 23 340.0 11.5Q324 0 297 0H114V1491H390Z","x":1412,"y":1492},{"d":"M373 861Q422 949 486.0 1000.0Q550 1051 636 1051Q706 1051 750 1018L732 814Q727 794 716.5 786.5Q706 779 688 779Q672 779 642.0 783.5Q612 788 586 788Q548 788 518.5 777.0Q489 766 466.0 746.0Q443 726 424.5 697.0Q406 668 390 631V0H114V1031H277Q319 1031 335.0 1016.0Q351 1001 358 964Z","x":2554,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":3308,"y":1492},{"d":"M755 819Q744 802 732.5 794.5Q721 787 701 787Q681 787 660.0 797.0Q639 807 613.0 818.5Q587 830 553.5 840.0Q520 850 476 850Q409 850 372.0 822.5Q335 795 335 750Q335 719 356.0 698.0Q377 677 411.5 661.5Q446 646 490.0 632.5Q534 619 580.5 603.0Q627 587 671.0 566.0Q715 545 749.5 513.5Q784 482 805.0 437.5Q826 393 826 330Q826 255 798.5 191.5Q771 128 718.0 82.0Q665 36 586.0 10.0Q507 -16 404 -16Q351 -16 299.0 -6.5Q247 3 200.0 20.5Q153 38 112.0 61.0Q71 84 41 111L105 214Q116 232 132.5 242.0Q149 252 175 252Q200 252 221.0 239.5Q242 227 268.0 212.5Q294 198 329.5 185.5Q365 173 418 173Q458 173 487.0 182.0Q516 191 534.0 206.5Q552 222 560.5 241.5Q569 261 569 282Q569 316 547.5 337.5Q526 359 491.5 375.0Q457 391 412.0 404.0Q367 417 320.5 433.0Q274 449 229.5 471.0Q185 493 150.5 526.5Q116 560 94.5 609.0Q73 658 73 728Q73 792 98.0 849.5Q123 907 173.0 951.0Q223 995 297.5 1021.0Q372 1047 470 1047Q580 1047 670.0 1011.0Q760 975 818 917Z","x":3828,"y":1492}],"unit":2000},"L12":{"w":4654,"h":1508,"glyphs":[{"d":"M1013 244V0H152V1451H452V244Z","x":-152,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":892,"y":1492},{"d":"M390 272Q429 227 474.5 209.0Q520 191 569 191Q620 191 661.5 209.5Q703 228 733.0 268.5Q763 309 779.0 374.0Q795 439 795 531Q795 613 782.0 670.5Q769 728 743.5 765.0Q718 802 681.0 819.0Q644 836 595 836Q530 836 482.5 807.5Q435 779 390 724ZM390 912Q451 973 525.0 1010.0Q599 1047 691 1047Q780 1047 851.5 1011.5Q923 976 973.5 910.0Q1024 844 1051.5 750.5Q1079 657 1079 541Q1079 416 1047.5 313.5Q1016 211 958.0 138.0Q900 65 819.5 25.0Q739 -15 640 -15Q592 -15 554.0 -5.5Q516 4 484.0 21.0Q452 38 425.0 61.5Q398 85 374 114L363 52Q356 23 340.0 11.5Q324 0 297 0H114V1491H390Z","x":1412,"y":1492},{"d":"M373 861Q422 949 486.0 1000.0Q550 1051 636 1051Q706 1051 750 1018L732 814Q727 794 716.5 786.5Q706 779 688 779Q672 779 642.0 783.5Q612 788 586 788Q548 788 518.5 777.0Q489 766 466.0 746.0Q443 726 424.5 697.0Q406 668 390 631V0H114V1031H277Q319 1031 335.0 1016.0Q351 1001 358 964Z","x":2554,"y":1492},{"d":"M398 1031V0H122V1031ZM431 1324Q431 1289 417.0 1259.0Q403 1229 379.5 1206.0Q356 1183 324.5 1170.0Q293 1157 257 1157Q223 1157 192.5 1170.0Q162 1183 139.0 1206.0Q116 1229 102.5 1259.0Q89 1289 89 1324Q89 1359 102.5 1389.5Q116 1420 139.0 1443.0Q162 1466 192.5 1479.0Q223 1492 257 1492Q293 1492 324.5 1479.0Q356 1466 379.5 1443.0Q403 1420 417.0 1389.5Q431 1359 431 1324Z","x":3308,"y":1492},{"d":"M755 819Q744 802 732.5 794.5Q721 787 701 787Q681 787 660.0 797.0Q639 807 613.0 818.5Q587 830 553.5 840.0Q520 850 476 850Q409 850 372.0 822.5Q335 795 335 750Q335 719 356.0 698.0Q377 677 411.5 661.5Q446 646 490.0 632.5Q534 619 580.5 603.0Q627 587 671.0 566.0Q715 545 749.5 513.5Q784 482 805.0 437.5Q826 393 826 330Q826 255 798.5 191.5Q771 128 718.0 82.0Q665 36 586.0 10.0Q507 -16 404 -16Q351 -16 299.0 -6.5Q247 3 200.0 20.5Q153 38 112.0 61.0Q71 84 41 111L105 214Q116 232 132.5 242.0Q149 252 175 252Q200 252 221.0 239.5Q242 227 268.0 212.5Q294 198 329.5 185.5Q365 173 418 173Q458 173 487.0 182.0Q516 191 534.0 206.5Q552 222 560.5 241.5Q569 261 569 282Q569 316 547.5 337.5Q526 359 491.5 375.0Q457 391 412.0 404.0Q367 417 320.5 433.0Q274 449 229.5 471.0Q185 493 150.5 526.5Q116 560 94.5 609.0Q73 658 73 728Q73 792 98.0 849.5Q123 907 173.0 951.0Q223 995 297.5 1021.0Q372 1047 470 1047Q580 1047 670.0 1011.0Q760 975 818 917Z","x":3828,"y":1492}],"unit":2000}};
+LETRAS.push(...LETRAS_ADICIONAIS);
+// As cores são as do ícone novo (C1 a C8): fundo, cor da letra e cor da fumaça.
+const CORES_L = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"];
+const AJUSTES_PADRAO = {assinatura:false,tamanho:100,posicao:0,fonteTexto:'mesma',textoTamanho:80,distancia:35,espaco:0,corModo:'auto',corManual:'#ffffff',textoCorModo:'auto',textoCorManual:'#ffffff',detalhe:true};
+const ajustes = {...AJUSTES_PADRAO};
+const palavras = {...PALAVRAS_LOCAIS};
+const tarefasFontes = new Map(), falhasFontes = new Map();
+const nfmt = n => Number(n.toFixed(4));
+const corSegura = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff';
+const fonteTextoId = (id, cfg) => cfg.fonteTexto === 'mesma' ? id : cfg.fonteTexto;
+const dadosL = id => LETRAS.find(x=>x.id===id);
+const temLetra = l => l && (l.d || l.glyphs);
+function grupoGlifos(o, espaco=0) {
+  return o.glyphs.map((g,i)=>`<path transform="translate(${nfmt(g.x+i*espaco)} ${nfmt(g.y)}) scale(1 -1)" d="${g.d}"/>`).join('');
+}
+// Layout shaped via fontkit; no font files are included in exported SVGs.
+function extrairGlifos(font,texto) {
+  const run=font.layout(texto); let x=0,y=0; const glyphs=[], bounds=[];
+  for(let i=0;i<run.glyphs.length;i++) {
+    const g=run.glyphs[i], q=run.positions[i], b=g.bbox, gx=x+q.xOffset, gy=-(y+q.yOffset);
+    if(g.id===0) throw Error('A fonte não contém todos os caracteres.');
+    if(Number.isFinite(b.minX)&&Number.isFinite(b.maxY)) {
+      bounds.push([gx+b.minX,gy-b.maxY,gx+b.maxX,gy-b.minY]);
+      glyphs.push({d:g.path.toSVG(),x:gx,y:gy});
+    }
+    x+=q.xAdvance;y+=q.yAdvance;
+  }
+  const x0=Math.min(...bounds.map(b=>b[0])),y0=Math.min(...bounds.map(b=>b[1])),x1=Math.max(...bounds.map(b=>b[2])),y1=Math.max(...bounds.map(b=>b[3]));
+  if(!Number.isFinite(x1-x0)||x1<=x0||y1<=y0) throw Error('Sem desenho vetorial válido.');
+  return {w:x1-x0,h:y1-y0,unit:font.unitsPerEm,glyphs:glyphs.map(g=>({d:g.d,x:g.x-x0,y:g.y-y0}))};
+}
+let bibliotecaFontes;
+async function leitorFontes(){
+  if(!bibliotecaFontes) bibliotecaFontes=import('https://esm.sh/fontkit@2.0.4?bundle').catch(e=>{bibliotecaFontes=null;throw e;});
+  return bibliotecaFontes;
+}
+async function fetchLimite(url){const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Error('HTTP '+r.status);return r;}finally{clearTimeout(timer);}}
+async function aplicarFonte(id, buffer){
+  const lib=await leitorFontes();const create=lib.create||lib.default?.create;if(!create)throw Error('Leitor de fontes indisponível.');const font=create(new Uint8Array(buffer));
+  const l=dadosL(id); const palavra=extrairGlifos(font,'Libris');
+  if(l.remota){Object.assign(l,extrairGlifos(font,'L'));}
+  palavras[id]=palavra;falhasFontes.delete(id);
+}
+async function carregarFonte(id, arquivo){
+  const l=dadosL(id);if(!l)return;
+  if(!arquivo&&temLetra(l)&&palavras[id])return;
+  if(!arquivo&&!META_FONTES[id])return;
+  if(tarefasFontes.has(id))return tarefasFontes.get(id);
+  falhasFontes.delete(id);
+  const job=(async()=>{try{
+    let bytes;
+    if(arquivo){bytes=await arquivo.arrayBuffer();}
+    else {
+      const m=META_FONTES[id];const family=m.family.replace(/ /g,'+');
+      const spec=m.style==='italic'?':ital,wght@1,'+m.weight:':wght@'+m.weight;
+      const css=await (await fetchLimite('https://fonts.googleapis.com/css2?family='+family+spec+'&text=Libris')).text();
+      const urls=[...css.matchAll(/url\(\s*["']?(https:\/\/fonts\.gstatic\.com\/[^)"'\s]+)["']?\s*\)/g)].map(x=>x[1]);
+      if(!urls.length)throw Error('Fonte não encontrada no Google Fonts.');
+      bytes=await (await fetchLimite(urls[0])).arrayBuffer();
+    }
+    await aplicarFonte(id,bytes);
+  }catch(e){falhasFontes.set(id, 'Não foi possível carregar a fonte. Verifique a conexão e tente novamente.');}
+  finally{tarefasFontes.delete(id);desenharLetra();}})();
+  tarefasFontes.set(id,job);atualizarPreviaLetra();return job;
+}
+function montarL(letraId, corId, comFumaca, tamanho, cfg=AJUSTES_PADRAO) {
+  const v=ICONE_NOVO.find(x=>x.id===corId), l=dadosL(letraId);if(!v||!temLetra(l))return '';
+  const a=l.ajuste||{}, p='ll'+(++contador)+'-', tam=tamanho?` width="${tamanho}" height="${tamanho}"`:'';
+  const st=arr=>arr.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('');
+  const s=Math.min(560/l.h,600/l.w)*(a.esc||1)*cfg.tamanho/100;
+  const w=l.w*s,h=l.h*s;
+  const x=512-w/2+(comFumaca?(a.dx||0):0),y=512-h/2+(comFumaca?(a.dy||0):0);
+  const corLetra=v.livroAzul?st([[0,'#194a72'],[1,'#10233e']]):st([[0,'#ffffff'],[0.6,'#f7f9fd'],[1,'#e4ebf6']]);
+  const fc=FUMACA[v.fumaca];
+  let defs=`<linearGradient id="${p}lt" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="840">${corLetra}</linearGradient><linearGradient id="${p}fm" x1="0" y1="0" x2="0" y2="1">${st([[0,fc[0]],[1,fc[1]]])}</linearGradient>`;
+  let fundo;
+  if(v.fundo.degrade){defs+=`<linearGradient id="${p}b1" x1="0" y1="0" x2="1" y2="1">${st(NOVO_TONS[v.fundo.degrade])}</linearGradient>`;fundo=`<rect width="1024" height="1024" rx="245.76" fill="url(#${p}b1)"/>`;}
+  else{const b=v.fundo.brilho;defs+=`<radialGradient id="${p}b2" cx="0.3" cy="0.25" r="0.85"><stop offset="0" stop-color="${b}"/><stop offset="0.55" stop-color="${b}" stop-opacity="0.55"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`;fundo=`<rect width="1024" height="1024" rx="245.76" fill="${v.fundo.base}"/><rect width="1024" height="1024" rx="245.76" fill="url(#${p}b2)"/>`;}
+  const fill=cfg.corModo==='manual'?corSegura(cfg.corManual):`url(#${p}lt)`;
+  const accent=['C2','C4','C8','C8a','C8b','C8c'].includes(corId)?'#194a72':'#c8643c';
+  // Preserve original path and its gradient; apply optional accents only to compatible models.
+  let corpo=`<g transform="translate(${nfmt(x)} ${nfmt(y)}) scale(${nfmt(s)})" fill="${fill}">${l.d?`<path d="${l.d}"/>`:grupoGlifos(l)}${l.accent&&cfg.detalhe?`<path d="${l.accent}" fill="${accent}"/>`:''}</g>`;
+  let minX=x,minY=y,maxX=x+w,maxY=y+h;
+  if(comFumaca){const fh=h*(a.fh||0.36),fs=fh/541,cx=x+w*(a.fx||0.80),base=y+h*(a.fy||0.76);
+    corpo+=`<g transform="translate(${nfmt(cx)} ${nfmt(base)}) scale(${nfmt(fs)}) translate(-799 -544)" fill="url(#${p}fm)">${NOVO_DESENHO.fumaca.map(d=>`<path d="${d}"/>`).join('')}</g>`;
+    minX=Math.min(minX,cx-196*fs);maxX=Math.max(maxX,cx+196*fs);minY=Math.min(minY,base-541*fs);maxY=Math.max(maxY,base);
+  }
+  let word='';const o=cfg.assinatura?palavras[fonteTextoId(letraId,cfg)]:null;
+  if(o){const tracking=cfg.espaco*o.unit/1000, ww=Math.max(o.w+(o.glyphs.length-1)*tracking,o.w*.7);const ws=Math.min(cfg.textoTamanho/o.h,780/ww);const wx=512-ww*ws/2,wy=maxY+cfg.distancia;
+    const wc=cfg.textoCorModo==='manual'?corSegura(cfg.textoCorManual):(v.livroAzul?'#194a72':'#ffffff');
+    word=`<g transform="translate(${nfmt(wx)} ${nfmt(wy)}) scale(${nfmt(ws)})" fill="${wc}">${grupoGlifos(o,tracking)}</g>`;
+    minX=Math.min(minX,wx);maxX=Math.max(maxX,wx+ww*ws);minY=Math.min(minY,wy);maxY=Math.max(maxY,wy+o.h*ws);
+  }
+  // Keep the selected composition inside the rounded icon, even with large text.
+  const maxSpan=824-2*Math.abs(cfg.posicao),fit=Math.min(1,824/(maxX-minX),maxSpan/(maxY-minY));
+  let transform='';
+  if(o||fit<1||cfg.posicao!==0){const dx=o?512-(minX+maxX)/2:0, dy=(o?512-(minY+maxY)/2:0)+cfg.posicao;
+    transform=` transform="translate(512 ${512+cfg.posicao}) scale(${nfmt(fit)}) translate(${nfmt(-512+dx)} ${nfmt(-512+dy-cfg.posicao)})"`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"${tam} role="img" aria-label="Logo L Libris ${letraId} ${corId}"><defs>${defs}</defs>${fundo}<g${transform}>${corpo}${word}</g></svg>`;
+}
+
+const novo = { versao: "C1" };
+const letra={letra:'F01',cor:'C1',fumaca:true};
+const camposL={'l-tamanho':'tamanho','l-posicao':'posicao','l-texto-tamanho':'textoTamanho','l-distancia':'distancia','l-espaco':'espaco','l-fonte-texto':'fonteTexto','l-cor-modo':'corModo','l-cor-manual':'corManual','l-texto-cor-modo':'textoCorModo','l-texto-cor-manual':'textoCorManual','l-assinatura':'assinatura','l-detalhe':'detalhe'};
+function nomeFonteL(id){const l=dadosL(id);if(!l)return id;return ['L01','L10','L11','L12'].includes(id)?`${l.nome} (fonte de apoio Lato)`:l.nome;}
+function iniciarEditorL(){
+  $('l-fonte-texto').innerHTML='<option value="mesma">Mesma fonte do L (ou apoio em desenho personalizado)</option>'+LETRAS.map(l=>`<option value="${l.id}">${l.id} · ${nomeFonteL(l.id)}</option>`).join('');
+  for(const [id,key] of Object.entries(camposL)){
+    const el=$(id);const ev=el.type==='range'||el.type==='color'?'input':'change';el.addEventListener(ev,()=>{
+      ajustes[key]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;
+      if(el.type==='range'||el.type==='color'){sincronizarControlesL();atualizarPreviaLetra();}
+      else{desenharLetra();garantirFontesSelecao();}
+    });
+    if(el.type==='range'||el.type==='color')el.addEventListener('change',desenharLetra);
+  }
+  $('l-reset').addEventListener('click',()=>{Object.assign(ajustes,AJUSTES_PADRAO);desenharLetra();});
+  $('l-carregar-fontes').addEventListener('click',async()=>{const b=$('l-carregar-fontes');b.disabled=true;const queue=LETRAS.filter(l=>l.remota&&!temLetra(l)).map(l=>l.id);let i=0;await Promise.all(Array.from({length:Math.min(3,queue.length)},async()=>{while(i<queue.length){await carregarFonte(queue[i++]);}}));b.disabled=false;desenharLetra();});
+  $('l-importar-fonte').disabled=true;$('l-importar-fonte').title='Importação local desabilitada na demonstração.';$('l-arquivo-fonte').disabled=true;
+  // Importação de fontes locais desabilitada na demonstração pública.
+}
+function sincronizarControlesL(){
+  for(const [id,key] of Object.entries(camposL)){const el=$(id);if(el.type==='checkbox')el.checked=ajustes[key];else el.value=ajustes[key];const out=$('out-'+id);if(out)out.textContent=ajustes[key]+(key==='tamanho'?'%':'');}
+  document.querySelectorAll('[data-assinatura]').forEach(el=>el.hidden=!ajustes.assinatura);
+  $('l-cor-manual').hidden=ajustes.corModo!=='manual';$('l-texto-cor-manual').hidden=ajustes.textoCorModo!=='manual';
+  $('l-detalhe').disabled=!dadosL(letra.letra)?.accent;
+}
+function garantirFontesSelecao(){
+  const l=dadosL(letra.letra);if(!temLetra(l))carregarFonte(letra.letra);
+  if(ajustes.assinatura){const id=fonteTextoId(letra.letra,ajustes);if(!palavras[id])carregarFonte(id);}
+}
+function atualizarPreviaLetra(){
+  const l=dadosL(letra.letra),c=ICONE_NOVO.find(x=>x.id===letra.cor),wid=fonteTextoId(letra.letra,ajustes),wordOK=!ajustes.assinatura||!!palavras[wid],letterOK=temLetra(l),ok=wordOK&&letterOK;
+  $('previa-letra').innerHTML=letterOK?[200,96,48,28].map(t=>montarL(letra.letra,letra.cor,letra.fumaca,t,ajustes)).join(''):'<div class="fonte-pendente">Fonte ainda não carregada</div>';
+  $('l-editor-live').innerHTML=letterOK?montarL(letra.letra,letra.cor,letra.fumaca,88,ajustes):'<div class="fonte-pendente">Fonte pendente</div>'; $('l-editor-live-status').textContent=ok?'Ajustes em tempo real': 'Aguardando fonte da composição';
+  $('info-letra').textContent=l.id+' · '+l.nome;$('info-fumaca').textContent=letra.fumaca?'Com fumaça':'Sem fumaça';$('info-cor-letra').textContent=c.id+' · '+c.nome;
+  $('info-assinatura').textContent=ajustes.assinatura?'L + Libris · '+nomeFonteL(wid):'Apenas L';
+  const pending=[!letterOK?letra.letra:null,!wordOK?wid:null].filter(Boolean), loading=pending.some(id=>tarefasFontes.has(id));
+  $('status-fonte-l').textContent=ok?'Prévia vetorial pronta.':loading?'Carregando a fonte original…':pending.some(id=>falhasFontes.has(id))?'Fonte indisponível. Tente carregar novamente ou escolha outra fonte para a assinatura.':'Fonte ainda não carregada. Use o botão de carregamento ou selecione uma opção disponível.';
+  $('status-fonte-l').classList.toggle('erro',!ok&&!loading);['letra-baixar-svg','letra-baixar-png','letra-copiar-svg'].forEach(id=>$(id).disabled=!ok);
+  $('l-layout-status').textContent=ajustes.assinatura?'O conjunto é centralizado automaticamente; se ultrapassar a área segura, será reduzido proporcionalmente. Os valores de tamanho e distância usam a escala do SVG de 1024 unidades.':'O monograma permanece centralizado, com o posicionamento original do Claude quando os ajustes estão no padrão.';
+}
+function desenharLetra(){
+  sincronizarControlesL();atualizarPreviaLetra();
+  const preview=(id,cor,fum)=>montarL(id,cor,fum,92,ajustes)||'<div class="fonte-pendente">Carregar fonte</div>';
+  $('lista-fumaca').innerHTML=[[true,'Com fumaça'],[false,'Sem fumaça']].map(([v,n])=>`<button class="opcao" data-tipo="l-fumaca" data-id="${v}" aria-pressed="${v===letra.fumaca}">${preview(letra.letra,letra.cor,v)}<span class="nome">${n}</span></button>`).join('');
+  $('lista-cores-letra').innerHTML=CORES_L.map(id=>{const c=ICONE_NOVO.find(x=>x.id===id);return `<button class="opcao" data-tipo="l-cor" data-id="${id}" aria-pressed="${id===letra.cor}">${preview(letra.letra,id,letra.fumaca)}<span class="nome">${id} · ${c.nome}</span></button>`;}).join('');
+  const groups=['Fontes do Claude','Monogramas anteriores','Novas fontes pesquisadas'];
+  $('lista-letras').innerHTML=groups.map(group=>`<h3 class="grupo-letras">${group}</h3>`+LETRAS.filter(l=>(l.grupo||'Fontes do Claude')===group).map(l=>`<button class="opcao" data-tipo="l-letra" data-id="${l.id}" aria-pressed="${l.id===letra.letra}">${preview(l.id,letra.cor,letra.fumaca)}<span class="nome">${l.id} · ${l.nome}</span>${l.fonte?`<small>${l.fonte}</small>`:''}${!temLetra(l)?`<small>${tarefasFontes.has(l.id)?'Carregando…':falhasFontes.has(l.id)?'Tentar novamente':'Requer internet'}</small>`:''}${['L01','L02'].includes(l.id)?'<span class="etiqueta">Referência preferida</span>':''}</button>`).join('')).join('');
+  const remote=LETRAS.filter(l=>l.remota);$('l-fontes-resumo').textContent=`${LETRAS.filter(temLetra).length} de ${LETRAS.length} modelos vetoriais disponíveis nesta sessão. ${remote.filter(l=>!temLetra(l)).length} fontes da pesquisa ainda não carregadas.`;
+}
+
+$("aba-letra").addEventListener("click", () => {trocarAba("letra"); garantirFontesSelecao();});
+function desenharNovo() {
+  $("previa-novo").innerHTML = [200, 96, 48, 28].map(t => montarIconeNovo(novo.versao, t)).join("");
+  const v = ICONE_NOVO.find(x => x.id === novo.versao);
+  $("info-novo").textContent = v.id + " · " + v.nome;
+  $("lista-novo").innerHTML = ICONE_NOVO.map(x =>
+    `<button class="opcao" data-tipo="versao" data-id="${x.id}" aria-pressed="${x.id === novo.versao}">${montarIconeNovo(x.id, 92)}<span class="nome">${x.id} · ${x.nome}</span></button>`).join("");
+}
+function trocarAba(qual) {
+  ["oficial", "novo", "letra"].forEach(k => {
+    $("aba-" + k).setAttribute("aria-selected", k === qual);
+    $("parte-" + k).hidden = k !== qual;
+  });
+}
+$("aba-oficial").addEventListener("click", () => trocarAba("oficial"));
+$("aba-novo").addEventListener("click", () => trocarAba("novo"));
+
+function nomeArquivo(ext) { return `libris-logo_${escolha.cor}_${escolha.receita}_${escolha.leitura}.${ext}`; }
+function avisar(t) { $("aviso").textContent = t; }
+function baixar(url, nome) {
+  const a = document.createElement("a"); a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function baixarSVG(svg, nome, aviso) {
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  baixar(url, nome); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  aviso("SVG baixado.");
+}
+function baixarPNG(svg, nome, aviso) {
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 1024;
+    cv.getContext("2d").drawImage(img, 0, 0, 1024, 1024);
+    baixar(cv.toDataURL("image/png"), nome);
+    aviso("PNG de 1024 x 1024 baixado, com fundo transparente.");
+  };
+  img.onerror = () => aviso("Não foi possível gerar o PNG neste navegador. Use o SVG.");
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+async function copiarSVG(svg, aviso) {
+  try { await navigator.clipboard.writeText(svg); aviso("Código SVG copiado."); }
+  catch { aviso("Não deu para copiar aqui. Use o botão Baixar SVG."); }
+}
+const svgOficial = t => montarSVG(escolha.cor, escolha.receita, escolha.leitura, t);
+$("baixar-svg").addEventListener("click", () => baixarSVG(svgOficial(1024), nomeArquivo("svg"), avisar));
+$("baixar-png").addEventListener("click", () => baixarPNG(svgOficial(1024), nomeArquivo("png"), avisar));
+$("copiar-svg").addEventListener("click", () => copiarSVG(svgOficial(), avisar));
+
+const avisarNovo = t => { $("aviso-novo").textContent = t; };
+const nomeNovo = ext => `libris-icone-novo_${novo.versao}.${ext}`;
+$("novo-baixar-svg").addEventListener("click", () => baixarSVG(montarIconeNovo(novo.versao, 1024), nomeNovo("svg"), avisarNovo));
+$("novo-baixar-png").addEventListener("click", () => baixarPNG(montarIconeNovo(novo.versao, 1024), nomeNovo("png"), avisarNovo));
+const avisarLetra = t => { $("aviso-letra").textContent = t; };
+const nomeLetra = ext => `libris-logo-L_${letra.letra}_${letra.cor}_${letra.fumaca ? "com" : "sem"}-fumaca_${ajustes.assinatura ? "com-nome" : "monograma"}.${ext}`;
+$("letra-baixar-svg").addEventListener("click", () => baixarSVG(montarL(letra.letra, letra.cor, letra.fumaca, 1024, ajustes), nomeLetra("svg"), avisarLetra));
+$("letra-baixar-png").addEventListener("click", () => baixarPNG(montarL(letra.letra, letra.cor, letra.fumaca, 1024, ajustes), nomeLetra("png"), avisarLetra));
+$("letra-copiar-svg").addEventListener("click", () => copiarSVG(montarL(letra.letra, letra.cor, letra.fumaca, undefined, ajustes), avisarLetra));
+$("novo-copiar-svg").addEventListener("click", () => copiarSVG(montarIconeNovo(novo.versao), avisarNovo));
+
+desenhar();
+desenharNovo();
+iniciarEditorL();
+desenharLetra();
+</script>
+</body>
+</html>
